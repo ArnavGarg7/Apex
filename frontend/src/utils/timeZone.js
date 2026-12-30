@@ -3,19 +3,6 @@ import { formatInTimeZone, toZonedTime } from 'date-fns-tz';
 import { format, differenceInSeconds } from 'date-fns';
 
 /**
- * Format a UTC date string in a specific timezone
- */
-export function formatEventTime(dateStr, tz = 'UTC', fmt = 'dd MMM HH:mm') {
-  if (!dateStr) return '--';
-  try {
-    const date = new Date(dateStr);
-    return formatInTimeZone(date, tz, fmt);
-  } catch {
-    return '--';
-  }
-}
-
-/**
  * Time remaining until a target date
  * Returns { days, hours, minutes, seconds, total } or null if in the past
  */
@@ -57,11 +44,4 @@ export function isRaceWeekend(sessionDateStr) {
   const sessionDate = new Date(sessionDateStr);
   const diffH = (sessionDate - now) / 3600000;
   return diffH >= -3 && diffH <= 24;
-}
-
-/**
- * Get local timezone
- */
-export function getLocalTz() {
-  return Intl.DateTimeFormat().resolvedOptions().timeZone;
 }

@@ -4,7 +4,7 @@ Async OpenF1 API client — all endpoints needed for APEX.
 """
 import httpx
 import logging
-from typing import List, Optional
+from typing import Optional
 
 logger = logging.getLogger(__name__)
 
@@ -14,7 +14,6 @@ TIMEOUT      = 15.0
 
 async def _get(endpoint: str, params: dict = None) -> list | dict:
     """Generic GET to OpenF1 API."""
-    import httpx
     headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"}
     async with httpx.AsyncClient(timeout=TIMEOUT, headers=headers) as client:
         resp = await client.get(f'{OPENF1_BASE}/{endpoint}', params=params)
@@ -57,15 +56,9 @@ async def get_intervals(session_key: int) -> list:
     return await _get('intervals', {'session_key': session_key})
 
 
-async def get_lap_data(session_key: int, driver_number: int = None, last_n: int = None) -> list:
-    """Lap data — all drivers or specific driver, optionally limited."""
-    params = {'session_key': session_key}
-    if driver_number:
-        params['driver_number'] = driver_number
-    laps = await _get('laps', params)
-    if last_n is not None and driver_number is not None:
-        laps = laps[-last_n:] if len(laps) >= last_n else laps
-    return laps
+async def get_lap_data(session_key: int) -> list:
+    """Laps of every driver."""
+    return await _get('laps', {'session_key': session_key})
 
 
 async def get_stints(session_key: int) -> list:
@@ -90,24 +83,6 @@ async def get_pit_data(session_key: int) -> list:
     return await _get('pit', {'session_key': session_key})
 
 
-async def get_car_data(session_key: int, driver_number: int) -> list:
-    """Car telemetry — speed, throttle, brake, drs, gear."""
-    return await _get('car_data', {'session_key': session_key, 'driver_number': driver_number})
-
-
-async def get_weather(session_key: int) -> list:
-    """Track-side weather from OpenF1."""
-    return await _get('weather', {'session_key': session_key})
-
-
 async def get_race_control(session_key: int) -> list:
     """Race control messages (SC, VSC, flags, penalties)."""
     return await _get('race_control', {'session_key': session_key})
-
-
-async def get_position(session_key: int, driver_number: int = None) -> list:
-    """Historical position data."""
-    params = {'session_key': session_key}
-    if driver_number:
-        params['driver_number'] = driver_number
-    return await _get('position', params)

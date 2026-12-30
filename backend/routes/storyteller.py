@@ -2,7 +2,6 @@
 backend/routes/storyteller.py
 AI Post-Race Story generation using Gemini, with file-based caching.
 """
-import os
 import json
 import asyncio
 import logging

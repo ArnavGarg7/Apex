@@ -39,29 +39,6 @@ export const TEAM_COLORS = {
   'Force India':     '#F596C8',
 };
 
-export const DRIVER_NUMBERS = {
-  1:  { code: 'VER', name: 'Max Verstappen',      team: 'Red Bull Racing' },
-  11: { code: 'PER', name: 'Sergio Perez',         team: 'Red Bull Racing' },
-  16: { code: 'LEC', name: 'Charles Leclerc',      team: 'Ferrari'         },
-  55: { code: 'SAI', name: 'Carlos Sainz',         team: 'Ferrari'         },
-  44: { code: 'HAM', name: 'Lewis Hamilton',       team: 'Ferrari'         },
-  63: { code: 'RUS', name: 'George Russell',       team: 'Mercedes'        },
-  4:  { code: 'NOR', name: 'Lando Norris',         team: 'McLaren'         },
-  81: { code: 'PIA', name: 'Oscar Piastri',        team: 'McLaren'         },
-  14: { code: 'ALO', name: 'Fernando Alonso',      team: 'Aston Martin'    },
-  18: { code: 'STR', name: 'Lance Stroll',         team: 'Aston Martin'    },
-  10: { code: 'GAS', name: 'Pierre Gasly',         team: 'Alpine'          },
-  31: { code: 'OCO', name: 'Esteban Ocon',         team: 'Alpine'          },
-  23: { code: 'ALB', name: 'Alexander Albon',      team: 'Williams'        },
-  2:  { code: 'SAR', name: 'Logan Sargeant',       team: 'Williams'        },
-  22: { code: 'TSU', name: 'Yuki Tsunoda',         team: 'Racing Bulls'    },
-  3:  { code: 'RIC', name: 'Daniel Ricciardo',     team: 'Racing Bulls'    },
-  77: { code: 'BOT', name: 'Valtteri Bottas',      team: 'Kick Sauber'     },
-  24: { code: 'ZHO', name: 'Guanyu Zhou',          team: 'Kick Sauber'     },
-  20: { code: 'MAG', name: 'Kevin Magnussen',      team: 'Haas'            },
-  27: { code: 'HUL', name: 'Nico Hulkenberg',      team: 'Haas'            },
-};
-
 export function getTeamColor(teamName) {
   // Some sources add a suffix: "RB F1 Team", "Alpine F1 Team"
   return TEAM_COLORS[teamName] || TEAM_COLORS[teamName?.replace(/ F1 Team$/, '')] || '#555555';

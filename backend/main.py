@@ -78,14 +78,13 @@ app.add_middleware(
 )
 
 # Register routes
-from backend.routes import live, historical, strategy, standings, calendar, circuit, weather, simulate, radio, teammates, storyteller
+from backend.routes import live, historical, strategy, standings, calendar, weather, simulate, radio, teammates, storyteller
 
 app.include_router(live.router,       prefix='/api/live',       tags=['Live Timing'])
 app.include_router(historical.router, prefix='/api/historical', tags=['Historical'])
 app.include_router(strategy.router,   prefix='/api/strategy',   tags=['Strategy'])
 app.include_router(standings.router,  prefix='/api/standings',  tags=['Standings'])
 app.include_router(calendar.router,   prefix='/api/calendar',   tags=['Calendar'])
-app.include_router(circuit.router,    prefix='/api/circuit',    tags=['Circuit'])
 app.include_router(weather.router,    prefix='/api/weather',    tags=['Weather'])
 app.include_router(simulate.router,   prefix='/api/simulate',   tags=['Simulate'])
 app.include_router(radio.router,      prefix='/api/radio',      tags=['Radio'])

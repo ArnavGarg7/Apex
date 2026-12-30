@@ -28,7 +28,7 @@ export default defineConfig({
           'three-vendor':  ['three', '@react-three/fiber', '@react-three/drei'],
           'motion-vendor': ['framer-motion', 'gsap'],
           'd3-vendor':     ['d3'],
-          'firebase-vendor': ['firebase/app', 'firebase/auth', 'firebase/firestore'],
+          'firebase-vendor': ['firebase/app', 'firebase/auth'],
         },
       },
     },

@@ -3,7 +3,7 @@ backend/routes/standings.py
 Championship standings via FastF1.
 """
 import asyncio
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, Depends
 from backend.services import fastf1_service as ff1
 from backend.dependencies import require_auth
 

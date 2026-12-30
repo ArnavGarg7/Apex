@@ -1,7 +1,6 @@
 // src/firebase.js
 import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
 import { getAnalytics, isSupported as analyticsSupported } from 'firebase/analytics';
 
 const firebaseConfig = {
@@ -21,7 +20,6 @@ if (DEV_MODE) {
 
 const app  = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
-export const db   = getFirestore(app);
 
 // Initialize Analytics only when supported (not in SSR/Node)
 analyticsSupported().then((yes) => {

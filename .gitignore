@@ -13,13 +13,12 @@ venv/
 
 # APEX Cache & Data
 data/
+.firebase/
 **/*.log
 
 # Large Binary Assets (LFS Managed)
 # These are kept in LFS; do not ignore globally.
 !**/*.glb
-!**/*.sqlite
-!**/*.db
 
 
 # Environment / Credentials (CRITICAL)

@@ -18,8 +18,8 @@ import threading
 import time
 import zlib
 from copy import deepcopy
-from datetime import datetime, timezone
-from typing import Any, Callable, Dict, List, Optional
+from datetime import datetime
+from typing import Any, Dict, Optional
 
 import requests
 
@@ -68,7 +68,6 @@ class LiveTimingCache:
         self._state: Dict[str, Any] = {}
         self._is_live: bool = False
         self._last_update: Optional[float] = None
-        self._callbacks: List[Callable] = []
         # asyncio loop reference — set when the ASGI app starts
         self._loop: Optional[asyncio.AbstractEventLoop] = None
         # Set of asyncio.Queue objects for SSE clients
@@ -236,11 +235,6 @@ class LiveTimingCache:
             if not self._state or self._last_update is None:
                 return False
             return (time.time() - self._last_update) < self._STALE_AFTER
-
-    @property
-    def last_update(self) -> Optional[float]:
-        with self._lock:
-            return self._last_update
 
     def clear(self):
         with self._lock:
@@ -601,24 +595,6 @@ def build_timing_response(c: LiveTimingCache) -> list:
     return result
 
 
-def build_weather_response(c: LiveTimingCache) -> dict:
-    """Convert SignalR WeatherData → /api/live/weather response."""
-    wd = c.get('WeatherData') or {}
-    if not isinstance(wd, dict):
-        return {}
-    return {
-        'air_temperature':   _safe_float(wd.get('AirTemp')),
-        'track_temperature': _safe_float(wd.get('TrackTemp')),
-        'humidity':          _safe_float(wd.get('Humidity')),
-        'pressure':          _safe_float(wd.get('Pressure')),
-        'wind_speed':        _safe_float(wd.get('WindSpeed')),
-        'wind_direction':    _safe_float(wd.get('WindDirection')),
-        'rainfall':          wd.get('Rainfall', '0') not in ('0', '', False, None),
-        'data_delay_seconds': 0,
-        'source':            'signalr',
-    }
-
-
 def build_race_control_response(c: LiveTimingCache) -> list:
     """Convert SignalR RaceControlMessages → list."""
     raw = c.get('RaceControlMessages') or {}
@@ -644,13 +620,6 @@ def build_race_control_response(c: LiveTimingCache) -> list:
             **m
         })
     return normalized
-
-
-def _safe_float(v) -> Optional[float]:
-    try:
-        return float(v)
-    except (TypeError, ValueError):
-        return None
 
 
 # ─── Module-level Singletons ─────────────────────────────────────────────────

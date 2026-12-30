@@ -5,13 +5,6 @@ export const reducedMotion =
     : false;
 
 /**
- * Run fullFn unless user prefers reduced motion, in which case run reducedFn.
- */
-export function ifMotion(fullFn, reducedFn = () => {}) {
-  return reducedMotion ? reducedFn() : fullFn();
-}
-
-/**
  * Returns motion-safe variants for Framer Motion.
  * Usage: <motion.div variants={motionVariants(initial, animate)} />
  */

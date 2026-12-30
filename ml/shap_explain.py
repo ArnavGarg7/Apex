@@ -48,30 +48,3 @@ def explain_prediction(model, feature_row: pd.DataFrame) -> dict:
     except Exception as e:
         logger.error(f"SHAP explanation failed: {e}")
         return {}
-
-
-def explain_batch(model, feature_df: pd.DataFrame) -> list:
-    """
-    Compute SHAP values for a batch of prediction rows.
-
-    Returns:
-        list of dicts, one per row
-    """
-    try:
-        explainer = _get_explainer(model)
-        shap_values = explainer.shap_values(feature_df)
-
-        if isinstance(shap_values, list):
-            sv = np.array(shap_values[1])
-        else:
-            sv = np.array(shap_values)
-
-        cols = feature_df.columns.tolist()
-        results = []
-        for row_sv in sv:
-            results.append({col: float(row_sv[i]) for i, col in enumerate(cols) if i < len(row_sv)})
-        return results
-
-    except Exception as e:
-        logger.error(f"SHAP batch explanation failed: {e}")
-        return [{} for _ in range(len(feature_df))]

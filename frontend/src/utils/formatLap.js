@@ -23,35 +23,3 @@ export function formatGap(gap) {
   if (isNaN(n)) return gap;
   return n > 0 ? `+${n.toFixed(3)}` : n.toFixed(3);
 }
-
-/**
- * Format sector time delta (e.g. +0.123 in green/red)
- */
-export function formatSectorDelta(delta) {
-  if (delta == null) return '--';
-  const sign = delta > 0 ? '+' : '';
-  return `${sign}${delta.toFixed(3)}`;
-}
-
-/**
- * Convert lap time string "1:23.456" to seconds
- */
-export function lapTimeToSeconds(str) {
-  if (!str) return null;
-  const parts = str.split(':');
-  if (parts.length === 2) {
-    return parseInt(parts[0]) * 60 + parseFloat(parts[1]);
-  }
-  return parseFloat(str);
-}
-
-/**
- * Format position number with ordinal suffix
- */
-export function formatPosition(pos) {
-  const n = parseInt(pos);
-  if (isNaN(n)) return '--';
-  const suffix = ['th', 'st', 'nd', 'rd'];
-  const v = n % 100;
-  return n + (suffix[(v - 20) % 10] || suffix[v] || suffix[0]);
-}

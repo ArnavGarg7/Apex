@@ -127,9 +127,6 @@ body {
 }
 
 /* ── Typography ────────────────────────────────────────────────── */
-.font-display  { font-family: var(--font-display); }
-.font-body     { font-family: var(--font-body); }
-.text-mono     { font-family: 'Orbitron', monospace; letter-spacing: 0.05em; }
 
 h1, h2, h3    { font-family: var(--font-display); font-weight: 800; letter-spacing: 0.05em; }
 h4, h5, h6    { font-family: var(--font-body);    font-weight: 700; }
@@ -361,17 +358,7 @@ h4, h5, h6    { font-family: var(--font-body);    font-weight: 700; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
 
 /* ── Utilities ─────────────────────────────────────────────────── */
-.text-red    { color: var(--apex-red); }
-.text-muted  { color: var(--apex-muted); }
-.text-green  { color: var(--apex-green); }
-.text-purple { color: var(--apex-purple); }
-.text-amber  { color: var(--apex-amber); }
 
-.sr-only {
-  position: absolute; width: 1px; height: 1px;
-  padding: 0; margin: -1px; overflow: hidden;
-  clip: rect(0,0,0,0); white-space: nowrap; border-width: 0;
-}
 
 .card-hover {
   transition: transform var(--t-base) ease, box-shadow var(--t-base) ease;
