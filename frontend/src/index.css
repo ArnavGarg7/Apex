@@ -454,7 +454,7 @@ h4, h5, h6    { font-family: var(--font-body);    font-weight: 700; }
     background: none; border: 1px solid #333; border-radius: 6px;
     color: #fff; font-size: 1.1rem; cursor: pointer;
   }
-  .tagline { display: none !important; }
+  .tagline, .desktop-only { display: none !important; }
   aside.sidebar { display: none !important; }
   aside.sidebar.sidebar-open {
     display: flex !important; position: fixed !important;

@@ -1,5 +1,6 @@
 // src/pages/Encyclopedia.jsx — Driver Intelligence Cards & Constructors database
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import PageTransition from '@/components/animations/PageTransition';
 import { useRaceData } from '@/hooks/useRaceData';
 
@@ -67,6 +68,7 @@ export default function Encyclopedia() {
         <p style={{ color: '#555', fontSize: '0.8rem' }}>
           Explore the database of F1 history. View hundreds of historical drivers and constructors.
         </p>
+        <Link to="/legends" className="btn btn-primary" style={{ display: 'inline-block', marginTop: 14, color: '#fff', textDecoration: 'none' }}>Compare two legends</Link>
       </div>
 
       {/* Controls */}

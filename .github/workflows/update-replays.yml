@@ -1,4 +1,4 @@
-name: Add new race replays
+name: Add new race data
 
 on:
   schedule:
@@ -24,15 +24,26 @@ jobs:
           node-version: '22'
       - run: pip install uv && uv pip install --system -r requirements.txt
       - run: python -m scripts.update_replays
+      - name: Team radio (moods need the GEMINI_API_KEY secret)
+        run: python -m scripts.update_radio
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        continue-on-error: true  # finished clips are saved; the rest is done next time
+      - name: Laps of new circuits for the 3D flyover
+        run: python -m scripts.update_laps
+        continue-on-error: true
+      - name: Driver history
+        run: python -m scripts.update_legends
+        continue-on-error: true
       - name: Check the new files
         run: |
           python -m pytest tests/test_replay_and_undercut.py
-          node --test frontend/tests/replay.test.js
+          node --test frontend/tests/*.test.js
       - name: Save them
         run: |
-          git add frontend/public/data/replays
+          git add frontend/public/data
           if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "data: add new race replays"
+          git commit -m "data: add new race data"
           git push

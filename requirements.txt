@@ -33,3 +33,4 @@ google-genai==1.2.0   # newest that accepts the httpx and pydantic pins above
 # Development
 pytest==8.2.0
 httpx==0.27.0  # for test client
+pyyaml>=6.0       # scripts/update_legends.py

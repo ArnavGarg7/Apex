@@ -1,0 +1,228 @@
+{
+ "clips": [
+  {
+   "driver": 1,
+   "lap": 5,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-07_Monaco_Grand_Prix/2026-06-07_Race/TeamRadio/NOR_1_20260607_150948.mp3",
+   "mood": "calm",
+   "summary": "The engineer instructs the driver to watch the side of the grid box."
+  },
+  {
+   "driver": 44,
+   "lap": 8,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-07_Monaco_Grand_Prix/2026-06-07_Race/TeamRadio/HAM_44_20260607_151337.mp3",
+   "mood": "calm",
+   "summary": "The driver asks for another car's position and the engineer responds."
+  },
+  {
+   "driver": 6,
+   "lap": 15,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-07_Monaco_Grand_Prix/2026-06-07_Race/TeamRadio/HAD_6_20260607_152233.mp3",
+   "mood": "frustrated",
+   "summary": "The driver expresses uncertainty following an instruction from his engineer."
+  },
+  {
+   "driver": 63,
+   "lap": 16,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-07_Monaco_Grand_Prix/2026-06-07_Race/TeamRadio/RUS_63_20260607_152339.mp3",
+   "mood": "calm",
+   "summary": "The driver reports tire graining while the engineer provides advice."
+  },
+  {
+   "driver": 63,
+   "lap": 18,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-07_Monaco_Grand_Prix/2026-06-07_Race/TeamRadio/RUS_63_20260607_152610.mp3",
+   "mood": "calm",
+   "summary": "The driver estimates his potential pace when driving in clear air."
+  },
+  {
+   "driver": 6,
+   "lap": 20,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-07_Monaco_Grand_Prix/2026-06-07_Race/TeamRadio/HAD_6_20260607_152831.mp3",
+   "mood": "tense",
+   "summary": "The driver urgently reports a loss of power to his team."
+  },
+  {
+   "driver": 6,
+   "lap": 26,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-07_Monaco_Grand_Prix/2026-06-07_Race/TeamRadio/HAD_6_20260607_153707.mp3",
+   "mood": "tense",
+   "summary": "The driver reports having no power coming out of turn eight."
+  },
+  {
+   "driver": 63,
+   "lap": 27,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-07_Monaco_Grand_Prix/2026-06-07_Race/TeamRadio/RUS_63_20260607_153832.mp3",
+   "mood": "angry",
+   "summary": "The driver angrily complains about a rival gaining an off-track advantage."
+  },
+  {
+   "driver": 55,
+   "lap": 29,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-07_Monaco_Grand_Prix/2026-06-07_Race/TeamRadio/SAI_55_20260607_154059.mp3",
+   "mood": "calm",
+   "summary": "The driver asks about plan B and tire options."
+  },
+  {
+   "driver": 55,
+   "lap": 29,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-07_Monaco_Grand_Prix/2026-06-07_Race/TeamRadio/SAI_55_20260607_154129.mp3",
+   "mood": "calm",
+   "summary": "The race engineer tells the driver the decision is up to him."
+  },
+  {
+   "driver": 87,
+   "lap": 28,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-07_Monaco_Grand_Prix/2026-06-07_Race/TeamRadio/BEA_87_20260607_154229.mp3",
+   "mood": "calm",
+   "summary": "The driver apologizes and the team prepares for the next race."
+  },
+  {
+   "driver": 6,
+   "lap": 34,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-07_Monaco_Grand_Prix/2026-06-07_Race/TeamRadio/HAD_6_20260607_154751.mp3",
+   "mood": "calm",
+   "summary": "The driver reports an ongoing issue while the team seeks a fix."
+  },
+  {
+   "driver": 1,
+   "lap": 42,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-07_Monaco_Grand_Prix/2026-06-07_Race/TeamRadio/NOR_1_20260607_155721.mp3",
+   "mood": "calm",
+   "summary": "The engineer gives strategy instructions to build a gap."
+  },
+  {
+   "driver": 1,
+   "lap": 44,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-07_Monaco_Grand_Prix/2026-06-07_Race/TeamRadio/NOR_1_20260607_160057.mp3",
+   "mood": "calm",
+   "summary": "The race engineer instructs the driver to box and retire the car."
+  },
+  {
+   "driver": 23,
+   "lap": 45,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-07_Monaco_Grand_Prix/2026-06-07_Race/TeamRadio/ALB_23_20260607_160244.mp3",
+   "mood": "frustrated",
+   "summary": "The driver questions the team strategy and potential risks."
+  },
+  {
+   "driver": 1,
+   "lap": 44,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-07_Monaco_Grand_Prix/2026-06-07_Race/TeamRadio/NOR_1_20260607_160401.mp3",
+   "mood": "tense",
+   "summary": "The driver reports a loss of battery power."
+  },
+  {
+   "driver": 55,
+   "lap": 47,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-07_Monaco_Grand_Prix/2026-06-07_Race/TeamRadio/SAI_55_20260607_160551.mp3",
+   "mood": "calm",
+   "summary": "The engineer informs the driver that he made no mistake."
+  },
+  {
+   "driver": 12,
+   "lap": 50,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-07_Monaco_Grand_Prix/2026-06-07_Race/TeamRadio/ANT_12_20260607_160731.mp3",
+   "mood": "calm",
+   "summary": "The team discusses pit stop strategy options under a safety car."
+  },
+  {
+   "driver": 12,
+   "lap": 56,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-07_Monaco_Grand_Prix/2026-06-07_Race/TeamRadio/ANT_12_20260607_161447.mp3",
+   "mood": "tense",
+   "summary": "The driver reports an issue with the engine while going uphill."
+  },
+  {
+   "driver": 12,
+   "lap": 57,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-07_Monaco_Grand_Prix/2026-06-07_Race/TeamRadio/ANT_12_20260607_161605.mp3",
+   "mood": "calm",
+   "summary": "The engineer tells the driver that setting fastest laps is unnecessary."
+  },
+  {
+   "driver": 12,
+   "lap": 62,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-07_Monaco_Grand_Prix/2026-06-07_Race/TeamRadio/ANT_12_20260607_162334.mp3",
+   "mood": "frustrated",
+   "summary": "The driver complains that the instruction to pit came too late."
+  },
+  {
+   "driver": 63,
+   "lap": 64,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-07_Monaco_Grand_Prix/2026-06-07_Race/TeamRadio/RUS_63_20260607_162906.mp3",
+   "mood": "calm",
+   "summary": "The driver asks his team to confirm if his penalty was served."
+  },
+  {
+   "driver": 16,
+   "lap": 65,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-07_Monaco_Grand_Prix/2026-06-07_Race/TeamRadio/LEC_16_20260607_163159.mp3",
+   "mood": "angry",
+   "summary": "The driver angrily accuses another competitor of brake checking."
+  },
+  {
+   "driver": 63,
+   "lap": 68,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-07_Monaco_Grand_Prix/2026-06-07_Race/TeamRadio/RUS_63_20260607_165733.mp3",
+   "mood": "frustrated",
+   "summary": "The driver complains about another car falling too far behind."
+  },
+  {
+   "driver": 81,
+   "lap": 68,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-07_Monaco_Grand_Prix/2026-06-07_Race/TeamRadio/PIA_81_20260607_171009.mp3",
+   "mood": "calm",
+   "summary": "The race engineer informs the driver about restart rules."
+  },
+  {
+   "driver": 6,
+   "lap": 69,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-07_Monaco_Grand_Prix/2026-06-07_Race/TeamRadio/HAD_6_20260607_171340.mp3",
+   "mood": "frustrated",
+   "summary": "The driver reports a loss of power to his engineer."
+  },
+  {
+   "driver": 44,
+   "lap": 75,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-07_Monaco_Grand_Prix/2026-06-07_Race/TeamRadio/HAM_44_20260607_172206.mp3",
+   "mood": "calm",
+   "summary": "The driver acknowledges setting changes from his race engineer."
+  },
+  {
+   "driver": 44,
+   "lap": 78,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-07_Monaco_Grand_Prix/2026-06-07_Race/TeamRadio/HAM_44_20260607_172801.mp3",
+   "mood": "calm",
+   "summary": "The driver thanks his team after missing out on the victory."
+  },
+  {
+   "driver": 41,
+   "lap": 78,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-07_Monaco_Grand_Prix/2026-06-07_Race/TeamRadio/LIN_41_20260607_173220.mp3",
+   "mood": "happy",
+   "summary": "The driver celebrates a great result and thanks the entire team."
+  },
+  {
+   "driver": 81,
+   "lap": 78,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-07_Monaco_Grand_Prix/2026-06-07_Race/TeamRadio/PIA_81_20260607_173431.mp3",
+   "mood": "calm",
+   "summary": "The driver and engineer reflect on making up positions during the race."
+  },
+  {
+   "driver": 23,
+   "lap": 78,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-07_Monaco_Grand_Prix/2026-06-07_Race/TeamRadio/ALB_23_20260607_173615.mp3",
+   "mood": "calm",
+   "summary": "The driver acknowledges a tough afternoon resulting in an eighth place finish."
+  },
+  {
+   "driver": 31,
+   "lap": 78,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-07_Monaco_Grand_Prix/2026-06-07_Race/TeamRadio/OCO_31_20260607_173835.mp3",
+   "mood": "happy",
+   "summary": "The driver expresses joy after learning of their upgraded finishing position."
+  }
+ ]
+}

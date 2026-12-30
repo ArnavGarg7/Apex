@@ -5,6 +5,7 @@ Handles lazy model loading and live data assembly for prediction.
 """
 import asyncio
 import logging
+import time
 from datetime import datetime, timezone
 from typing import Optional
 from backend.services import openf1_service as openf1
@@ -12,6 +13,8 @@ from backend.services import openf1_service as openf1
 logger = logging.getLogger(__name__)
 
 _predictor = None
+_board = {'expires': 0.0, 'rows': []}  # shared by all visitors
+BOARD_TTL = 10
 _weekends = {}  # meeting_key -> tyres used and practice pace before the race
 
 
@@ -37,16 +40,18 @@ async def predict_for_driver(session_key: int, driver_number: int) -> Optional[d
     Fetches live data for a driver and generates pit-stop prediction.
     Returns prediction dict or None if models or data unavailable.
 
-    Data priority: OpenF1 REST → SignalR cache (live).
+    Data priority: the live relay during a session, otherwise OpenF1.
     """
     if _get_predictor() is None:
         return None
 
+    from backend.services.signalr_service import cache
     live = None
-    try:
-        live = await _inputs_from_openf1(session_key, driver_number)
-    except Exception as e:
-        logger.warning(f"OpenF1 prediction path failed for driver {driver_number}: {e}")
+    if not (cache.is_live and cache.is_populated):
+        try:
+            live = await _inputs_from_openf1(session_key, driver_number)
+        except Exception as e:
+            logger.warning(f"OpenF1 prediction path failed for driver {driver_number}: {e}")
     try:
         live = live or _inputs_from_signalr(driver_number)
         if not live:
@@ -59,6 +64,28 @@ async def predict_for_driver(session_key: int, driver_number: int) -> Optional[d
     except Exception as e:
         logger.error(f"Prediction failed for driver {driver_number}: {e}")
         return None
+
+
+async def live_board() -> list:
+    """The pit forecast for every car still running, for the live pit board."""
+    from backend.services.signalr_service import build_timing_response, cache
+    if not (cache.is_live and cache.is_populated):
+        return []
+    if time.time() < _board['expires']:
+        return _board['rows']
+    _board['expires'] = time.time() + BOARD_TTL  # others keep the old rows meanwhile
+    lines = (cache.get('TimingData') or {}).get('Lines') or {}
+    rows = []
+    for car in build_timing_response(cache):
+        line = lines.get(str(car['driver_number'])) or {}
+        if line.get('Retired') or line.get('Stopped'):
+            continue
+        result = await predict_for_driver(None, car['driver_number'])
+        if result:
+            rows.append({**{k: car[k] for k in ('driver_number', 'driver_code', 'team_name', 'position', 'compound', 'tyre_age')},
+                         **{k: result[k] for k in ('should_pit', 'pit_confidence', 'recommended_compound', 'optimal_pit_lap')}})
+    _board['rows'] = rows
+    return rows
 
 
 def _feature_row(stint_laps: list, compounds: list, tyre_age: int, meeting_name: str,

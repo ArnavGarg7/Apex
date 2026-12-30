@@ -29,11 +29,19 @@ logger = logging.getLogger(__name__)
 # ─── Helpers ─────────────────────────────────────────────────────────────────
 
 def _deep_merge(base: dict, update: Any) -> dict:
-    """Recursively merge *update* into *base* in-place. Returns base."""
+    """
+    Recursively merge *update* into *base* in-place. Returns base.
+
+    F1 sends lists (tyre stints, sectors, race control messages) once, in the first
+    snapshot. After that it only sends changes, addressed by position:
+    {"Stints": {"1": {"TotalLaps": 5}}}. Such a change must not replace the list.
+    """
     if not isinstance(update, dict) or not isinstance(base, dict):
         return update
     for key, value in update.items():
-        if key in base and isinstance(base[key], dict) and isinstance(value, dict):
+        if isinstance(base.get(key), list) and isinstance(value, dict) and all(str(k).isdigit() for k in value):
+            base[key] = {str(i): item for i, item in enumerate(base[key])}
+        if isinstance(base.get(key), dict) and isinstance(value, dict):
             _deep_merge(base[key], value)
         else:
             base[key] = value

@@ -7,6 +7,8 @@ const LINKS = [
   { to: '/live',         icon: '◉', label: 'Live Timing'  },
   { to: '/replay',       icon: '▶', label: 'Race Replay'  },
   { to: '/beat-the-model', icon: '★', label: 'Beat the Model' },
+  { to: '/legends', icon: '♛', label: 'Legends' },
+  { to: '/flyover', icon: '⟳', label: 'Track Flyover' },
   { to: '/strategy',     icon: '◈', label: 'Strategy'     },
   { to: '/h2h',          icon: '⇄', label: 'Compare'      },
   { to: '/standings',    icon: '▲', label: 'Standings'     },

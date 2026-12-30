@@ -1,0 +1,137 @@
+{
+ "clips": [
+  {
+   "driver": 44,
+   "lap": 23,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-05_British_Grand_Prix/2026-07-05_Race/TeamRadio/HAM_44_20260705_154016.mp3",
+   "mood": "frustrated",
+   "summary": "The driver reports his tires are still good despite a pit call."
+  },
+  {
+   "driver": 44,
+   "lap": 26,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-05_British_Grand_Prix/2026-07-05_Race/TeamRadio/HAM_44_20260705_154456.mp3",
+   "mood": "calm",
+   "summary": "The engineer informs the driver of their position and podium target."
+  },
+  {
+   "driver": 63,
+   "lap": 33,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-05_British_Grand_Prix/2026-07-05_Race/TeamRadio/RUS_63_20260705_155542.mp3",
+   "mood": "calm",
+   "summary": "The engineer informs the driver about a right rear puncture."
+  },
+  {
+   "driver": 63,
+   "lap": 35,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-05_British_Grand_Prix/2026-07-05_Race/TeamRadio/RUS_63_20260705_155847.mp3",
+   "mood": "frustrated",
+   "summary": "The driver exclaims in frustration over the radio."
+  },
+  {
+   "driver": 23,
+   "lap": 35,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-05_British_Grand_Prix/2026-07-05_Race/TeamRadio/ALB_23_20260705_160209.mp3",
+   "mood": "frustrated",
+   "summary": "The driver requests to maintain the simulator settings."
+  },
+  {
+   "driver": 12,
+   "lap": 41,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-05_British_Grand_Prix/2026-07-05_Race/TeamRadio/ANT_12_20260705_160837.mp3",
+   "mood": "tense",
+   "summary": "The driver reports that something in the car is broken."
+  },
+  {
+   "driver": 12,
+   "lap": 42,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-05_British_Grand_Prix/2026-07-05_Race/TeamRadio/ANT_12_20260705_161020.mp3",
+   "mood": "frustrated",
+   "summary": "The driver reports that the suspension is broken."
+  },
+  {
+   "driver": 12,
+   "lap": 42,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-05_British_Grand_Prix/2026-07-05_Race/TeamRadio/ANT_12_20260705_161048.mp3",
+   "mood": "calm",
+   "summary": "The driver offers to keep driving after damage occurs."
+  },
+  {
+   "driver": 12,
+   "lap": 43,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-05_British_Grand_Prix/2026-07-05_Race/TeamRadio/ANT_12_20260705_161231.mp3",
+   "mood": "calm",
+   "summary": "The team plans to box the car to remove a wheel shield."
+  },
+  {
+   "driver": 12,
+   "lap": 44,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-05_British_Grand_Prix/2026-07-05_Race/TeamRadio/ANT_12_20260705_161440.mp3",
+   "mood": "frustrated",
+   "summary": "The driver reports a broken front wheel and the team retires."
+  },
+  {
+   "driver": 12,
+   "lap": 45,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-05_British_Grand_Prix/2026-07-05_Race/TeamRadio/ANT_12_20260705_161533.mp3",
+   "mood": "calm",
+   "summary": "The driver asks for his current position during the race."
+  },
+  {
+   "driver": 12,
+   "lap": 46,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-05_British_Grand_Prix/2026-07-05_Race/TeamRadio/ANT_12_20260705_161752.mp3",
+   "mood": "calm",
+   "summary": "The driver tells his engineer that he will go for it."
+  },
+  {
+   "driver": 12,
+   "lap": 49,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-05_British_Grand_Prix/2026-07-05_Race/TeamRadio/ANT_12_20260705_162224.mp3",
+   "mood": "frustrated",
+   "summary": "The driver complains that everything is going against them today."
+  },
+  {
+   "driver": 12,
+   "lap": 49,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-05_British_Grand_Prix/2026-07-05_Race/TeamRadio/ANT_12_20260705_162333.mp3",
+   "mood": "frustrated",
+   "summary": "The driver argues against a five second track limits penalty."
+  },
+  {
+   "driver": 63,
+   "lap": 52,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-05_British_Grand_Prix/2026-07-05_Race/TeamRadio/RUS_63_20260705_163250.mp3",
+   "mood": "calm",
+   "summary": "The driver reflects that their straight line speed was okay."
+  },
+  {
+   "driver": 1,
+   "lap": 52,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-05_British_Grand_Prix/2026-07-05_Race/TeamRadio/NOR_1_20260705_163702.mp3",
+   "mood": "calm",
+   "summary": "The driver and engineer discuss team instructions and confusing messages."
+  },
+  {
+   "driver": 6,
+   "lap": 52,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-05_British_Grand_Prix/2026-07-05_Race/TeamRadio/HAD_6_20260705_163932.mp3",
+   "mood": "frustrated",
+   "summary": "The driver expresses frustration over his lack of pace and disappointing session result."
+  },
+  {
+   "driver": 41,
+   "lap": 52,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-05_British_Grand_Prix/2026-07-05_Race/TeamRadio/LIN_41_20260705_164102.mp3",
+   "mood": "frustrated",
+   "summary": "The driver apologizes for lap one and expresses frustration despite a good team effort."
+  },
+  {
+   "driver": 43,
+   "lap": 52,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-05_British_Grand_Prix/2026-07-05_Race/TeamRadio/COL_43_20260705_164254.mp3",
+   "mood": "calm",
+   "summary": "The driver accepts the points scored for the team after a difficult weekend."
+  }
+ ]
+}

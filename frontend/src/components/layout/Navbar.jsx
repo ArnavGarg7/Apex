@@ -63,7 +63,7 @@ export default function Navbar({ menuOpen = false, onMenu }) {
 
       {/* Right side */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0 }}>
-        {isLive && <DataDelayBadge />}
+        {isLive && <span className="desktop-only"><DataDelayBadge /></span>}
 
         {/* Live pill */}
         {isLive && (
@@ -103,7 +103,7 @@ export default function Navbar({ menuOpen = false, onMenu }) {
                 {(user.displayName || user.email || 'A')[0].toUpperCase()}
               </div>
             )}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+            <div className="desktop-only">
               <span style={{ fontFamily: 'Titillium Web', fontSize: '0.75rem', fontWeight: 700, color: '#ddd' }}>
                 {user.displayName?.split(' ')[0] || 'User'}
               </span>

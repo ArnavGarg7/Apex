@@ -24,7 +24,7 @@
       "2026_13_italian",
       "2026_14_madrid",
       "2026_15_azerbaijan",
-      "2026_16_bahrain",
+      "2026_16_sepang",
       "2026_17_singapore",
       "2026_18_united_states",
       "2026_19_mexico_city",
@@ -52,10 +52,10 @@
   "pit": {
     "threshold": 0.0908266972319476,
     "model": {
-      "precision": 0.12684124386252046,
-      "recall": 0.3659976387249115,
-      "f1": 0.18839258584017016,
-      "pr_auc": 0.10368739544139445
+      "precision": 0.12904581757040773,
+      "recall": 0.3624557260920897,
+      "f1": 0.1903285802851829,
+      "pr_auc": 0.10413507453095136
     },
     "baselines": {
       "never_pit": {
@@ -73,41 +73,41 @@
       }
     },
     "calibration": {
-      "brier": 0.030618647301313008,
+      "brier": 0.03060424521146691,
       "brier_always_average": 0.03168050912492695,
       "groups": [
         {
           "said": 0.008,
           "happened": 0.014,
-          "laps": 15073
+          "laps": 15178
         },
         {
           "said": 0.032,
-          "happened": 0.029,
-          "laps": 5816
+          "happened": 0.028,
+          "laps": 5787
         },
         {
-          "said": 0.071,
+          "said": 0.07,
           "happened": 0.065,
-          "laps": 2873
+          "laps": 2842
         },
         {
-          "said": 0.138,
-          "happened": 0.126,
-          "laps": 1669
+          "said": 0.137,
+          "happened": 0.129,
+          "laps": 1630
         },
         {
           "said": 0.249,
-          "happened": 0.166,
-          "laps": 429
+          "happened": 0.168,
+          "laps": 423
         }
       ]
     }
   },
   "compound": {
     "model": {
-      "macro_f1": 0.5237318034887476,
-      "accuracy": 0.7115839243498818
+      "macro_f1": 0.522872276520426,
+      "accuracy": 0.710401891252955
     },
     "baselines": {
       "most_common_next_tyre": {
@@ -122,7 +122,7 @@
   },
   "window": {
     "model": {
-      "mae_laps": 5.650523949703227
+      "mae_laps": 5.647526911547191
     },
     "baselines": {
       "average_laps_to_stop": {

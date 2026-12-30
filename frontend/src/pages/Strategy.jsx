@@ -4,6 +4,7 @@ import { useLivePoll } from '@/hooks/useLivePoll';
 import { useRaceData } from '@/hooks/useRaceData';
 import { useSessionStore } from '@/store/sessionStore';
 import StrategyPanel from '@/components/strategy/StrategyPanel';
+import LivePitBoard from '@/components/strategy/LivePitBoard';
 import UndercutSim from '@/components/strategy/UndercutSim';
 import TyreDegTool from '@/components/strategy/TyreDegTool';
 import ReplayPromo from '@/components/replay/ReplayPromo';
@@ -95,7 +96,8 @@ export default function Strategy() {
       )}
 
       {isLive && !dataRestricted && (
-        <div style={{ display: 'grid', gap: 16 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 }}>
+          <LivePitBoard live={isLive} selected={selectedDriver} onSelect={setSelectedDriver} />
           {/* Driver selector */}
           <div className="panel" style={{ padding: '12px 16px', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {timingData.map((d) => (

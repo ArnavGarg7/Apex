@@ -263,10 +263,10 @@
   "total_laps": 55,
   "summary": {
    "stops": 42,
-   "lap_ok": 15,
-   "tyre_ok": 21,
-   "alarms": 186,
-   "alarms_ok": 30,
+   "lap_ok": 13,
+   "tyre_ok": 20,
+   "alarms": 121,
+   "alarms_ok": 25,
    "look_ahead": 5,
    "close": 3
   }

@@ -1,0 +1,114 @@
+{
+ "clips": [
+  {
+   "driver": 12,
+   "lap": 13,
+   "url": "https://livetiming.formula1.com/static/2026/2026-09-06_Italian_Grand_Prix/2026-09-06_Race/TeamRadio/ANT_12_20260906_161105.mp3"
+  },
+  {
+   "driver": 12,
+   "lap": 14,
+   "url": "https://livetiming.formula1.com/static/2026/2026-09-06_Italian_Grand_Prix/2026-09-06_Race/TeamRadio/ANT_12_20260906_161237.mp3"
+  },
+  {
+   "driver": 63,
+   "lap": 20,
+   "url": "https://livetiming.formula1.com/static/2026/2026-09-06_Italian_Grand_Prix/2026-09-06_Race/TeamRadio/RUS_63_20260906_162110.mp3"
+  },
+  {
+   "driver": 63,
+   "lap": 24,
+   "url": "https://livetiming.formula1.com/static/2026/2026-09-06_Italian_Grand_Prix/2026-09-06_Race/TeamRadio/RUS_63_20260906_162729.mp3"
+  },
+  {
+   "driver": 44,
+   "lap": 25,
+   "url": "https://livetiming.formula1.com/static/2026/2026-09-06_Italian_Grand_Prix/2026-09-06_Race/TeamRadio/HAM_44_20260906_162918.mp3"
+  },
+  {
+   "driver": 81,
+   "lap": 28,
+   "url": "https://livetiming.formula1.com/static/2026/2026-09-06_Italian_Grand_Prix/2026-09-06_Race/TeamRadio/PIA_81_20260906_163230.mp3"
+  },
+  {
+   "driver": 63,
+   "lap": 29,
+   "url": "https://livetiming.formula1.com/static/2026/2026-09-06_Italian_Grand_Prix/2026-09-06_Race/TeamRadio/RUS_63_20260906_163422.mp3"
+  },
+  {
+   "driver": 63,
+   "lap": 35,
+   "url": "https://livetiming.formula1.com/static/2026/2026-09-06_Italian_Grand_Prix/2026-09-06_Race/TeamRadio/RUS_63_20260906_164342.mp3"
+  },
+  {
+   "driver": 12,
+   "lap": 38,
+   "url": "https://livetiming.formula1.com/static/2026/2026-09-06_Italian_Grand_Prix/2026-09-06_Race/TeamRadio/ANT_12_20260906_164824.mp3"
+  },
+  {
+   "driver": 63,
+   "lap": 39,
+   "url": "https://livetiming.formula1.com/static/2026/2026-09-06_Italian_Grand_Prix/2026-09-06_Race/TeamRadio/RUS_63_20260906_164942.mp3"
+  },
+  {
+   "driver": 12,
+   "lap": 40,
+   "url": "https://livetiming.formula1.com/static/2026/2026-09-06_Italian_Grand_Prix/2026-09-06_Race/TeamRadio/ANT_12_20260906_165039.mp3"
+  },
+  {
+   "driver": 1,
+   "lap": 40,
+   "url": "https://livetiming.formula1.com/static/2026/2026-09-06_Italian_Grand_Prix/2026-09-06_Race/TeamRadio/NOR_1_20260906_165131.mp3"
+  },
+  {
+   "driver": 81,
+   "lap": 41,
+   "url": "https://livetiming.formula1.com/static/2026/2026-09-06_Italian_Grand_Prix/2026-09-06_Race/TeamRadio/PIA_81_20260906_165250.mp3"
+  },
+  {
+   "driver": 12,
+   "lap": 43,
+   "url": "https://livetiming.formula1.com/static/2026/2026-09-06_Italian_Grand_Prix/2026-09-06_Race/TeamRadio/ANT_12_20260906_165522.mp3"
+  },
+  {
+   "driver": 12,
+   "lap": 44,
+   "url": "https://livetiming.formula1.com/static/2026/2026-09-06_Italian_Grand_Prix/2026-09-06_Race/TeamRadio/ANT_12_20260906_165623.mp3"
+  },
+  {
+   "driver": 12,
+   "lap": 45,
+   "url": "https://livetiming.formula1.com/static/2026/2026-09-06_Italian_Grand_Prix/2026-09-06_Race/TeamRadio/ANT_12_20260906_165721.mp3"
+  },
+  {
+   "driver": 12,
+   "lap": 46,
+   "url": "https://livetiming.formula1.com/static/2026/2026-09-06_Italian_Grand_Prix/2026-09-06_Race/TeamRadio/ANT_12_20260906_165936.mp3"
+  },
+  {
+   "driver": 63,
+   "lap": 46,
+   "url": "https://livetiming.formula1.com/static/2026/2026-09-06_Italian_Grand_Prix/2026-09-06_Race/TeamRadio/RUS_63_20260906_165937.mp3"
+  },
+  {
+   "driver": 1,
+   "lap": 53,
+   "url": "https://livetiming.formula1.com/static/2026/2026-09-06_Italian_Grand_Prix/2026-09-06_Race/TeamRadio/NOR_1_20260906_171033.mp3"
+  },
+  {
+   "driver": 3,
+   "lap": 53,
+   "url": "https://livetiming.formula1.com/static/2026/2026-09-06_Italian_Grand_Prix/2026-09-06_Race/TeamRadio/VER_3_20260906_171046.mp3"
+  },
+  {
+   "driver": 30,
+   "lap": 53,
+   "url": "https://livetiming.formula1.com/static/2026/2026-09-06_Italian_Grand_Prix/2026-09-06_Race/TeamRadio/LAW_30_20260906_171110.mp3"
+  },
+  {
+   "driver": 44,
+   "lap": 53,
+   "url": "https://livetiming.formula1.com/static/2026/2026-09-06_Italian_Grand_Prix/2026-09-06_Race/TeamRadio/HAM_44_20260906_171131.mp3"
+  }
+ ]
+}

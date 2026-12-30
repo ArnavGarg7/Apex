@@ -1,5 +1,5 @@
 // src/utils/replayLink.js: a link for every moment of every replay
-export const TABS = ['timing', 'chart', 'strategy', 'reality'];
+export const TABS = ['timing', 'chart', 'strategy', 'radio', 'reality'];
 
 /** /replay?race=2026-23&lap=34&driver=VER&tab=strategy */
 export function replayLink({ file, lap, driver, tab }) {

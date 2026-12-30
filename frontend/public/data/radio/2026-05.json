@@ -1,0 +1,144 @@
+{
+ "clips": [
+  {
+   "driver": 1,
+   "lap": 4,
+   "url": "https://livetiming.formula1.com/static/2026/2026-05-24_Canadian_Grand_Prix/2026-05-24_Race/TeamRadio/NOR_1_20260524_161435.mp3",
+   "mood": "calm",
+   "summary": "The driver suggests going very long on the current stint."
+  },
+  {
+   "driver": 44,
+   "lap": 9,
+   "url": "https://livetiming.formula1.com/static/2026/2026-05-24_Canadian_Grand_Prix/2026-05-24_Race/TeamRadio/HAM_44_20260524_162056.mp3",
+   "mood": "frustrated",
+   "summary": "The driver reports a sudden loss of engine power."
+  },
+  {
+   "driver": 1,
+   "lap": 15,
+   "url": "https://livetiming.formula1.com/static/2026/2026-05-24_Canadian_Grand_Prix/2026-05-24_Race/TeamRadio/NOR_1_20260524_162952.mp3",
+   "mood": "calm",
+   "summary": "The engineer tells the driver to pit due to a reliability issue."
+  },
+  {
+   "driver": 12,
+   "lap": 25,
+   "url": "https://livetiming.formula1.com/static/2026/2026-05-24_Canadian_Grand_Prix/2026-05-24_Race/TeamRadio/ANT_12_20260524_164112.mp3",
+   "mood": "angry",
+   "summary": "The driver angrily complains about being pushed off the track."
+  },
+  {
+   "driver": 63,
+   "lap": 26,
+   "url": "https://livetiming.formula1.com/static/2026/2026-05-24_Canadian_Grand_Prix/2026-05-24_Race/TeamRadio/RUS_63_20260524_164224.mp3",
+   "mood": "calm",
+   "summary": "The engineer tells the driver to focus for the final four laps."
+  },
+  {
+   "driver": 16,
+   "lap": 35,
+   "url": "https://livetiming.formula1.com/static/2026/2026-05-24_Canadian_Grand_Prix/2026-05-24_Race/TeamRadio/LEC_16_20260524_165510.mp3",
+   "mood": "calm",
+   "summary": "The driver comments on a dangerous situation that nearly caused a crash."
+  },
+  {
+   "driver": 1,
+   "lap": 39,
+   "url": "https://livetiming.formula1.com/static/2026/2026-05-24_Canadian_Grand_Prix/2026-05-24_Race/TeamRadio/NOR_1_20260524_170139.mp3",
+   "mood": "frustrated",
+   "summary": "The driver reports a broken gearbox and retires from the race."
+  },
+  {
+   "driver": 1,
+   "lap": 39,
+   "url": "https://livetiming.formula1.com/static/2026/2026-05-24_Canadian_Grand_Prix/2026-05-24_Race/TeamRadio/NOR_1_20260524_170226.mp3",
+   "mood": "calm",
+   "summary": "The driver apologizes to his team over the radio."
+  },
+  {
+   "driver": 12,
+   "lap": 41,
+   "url": "https://livetiming.formula1.com/static/2026/2026-05-24_Canadian_Grand_Prix/2026-05-24_Race/TeamRadio/ANT_12_20260524_170305.mp3",
+   "mood": "frustrated",
+   "summary": "The driver asks what another driver is doing."
+  },
+  {
+   "driver": 44,
+   "lap": 44,
+   "url": "https://livetiming.formula1.com/static/2026/2026-05-24_Canadian_Grand_Prix/2026-05-24_Race/TeamRadio/HAM_44_20260524_170614.mp3",
+   "mood": "calm",
+   "summary": "The engineer reports the driver's pace relative to competitors."
+  },
+  {
+   "driver": 11,
+   "lap": 40,
+   "url": "https://livetiming.formula1.com/static/2026/2026-05-24_Canadian_Grand_Prix/2026-05-24_Race/TeamRadio/PER_11_20260524_170619.mp3",
+   "mood": "tense",
+   "summary": "The driver reports having a problem with the car."
+  },
+  {
+   "driver": 44,
+   "lap": 49,
+   "url": "https://livetiming.formula1.com/static/2026/2026-05-24_Canadian_Grand_Prix/2026-05-24_Race/TeamRadio/HAM_44_20260524_171312.mp3",
+   "mood": "calm",
+   "summary": "The driver encourages the team to keep pushing."
+  },
+  {
+   "driver": 16,
+   "lap": 50,
+   "url": "https://livetiming.formula1.com/static/2026/2026-05-24_Canadian_Grand_Prix/2026-05-24_Race/TeamRadio/LEC_16_20260524_171412.mp3",
+   "mood": "calm",
+   "summary": "The engineer provides lap times and race instructions."
+  },
+  {
+   "driver": 44,
+   "lap": 58,
+   "url": "https://livetiming.formula1.com/static/2026/2026-05-24_Canadian_Grand_Prix/2026-05-24_Race/TeamRadio/HAM_44_20260524_172525.mp3",
+   "mood": "calm",
+   "summary": "The engineer communicates a setting on the steering wheel."
+  },
+  {
+   "driver": 12,
+   "lap": 68,
+   "url": "https://livetiming.formula1.com/static/2026/2026-05-24_Canadian_Grand_Prix/2026-05-24_Race/TeamRadio/ANT_12_20260524_173905.mp3",
+   "mood": "happy",
+   "summary": "The driver thanks the team after taking the victory."
+  },
+  {
+   "driver": 44,
+   "lap": 68,
+   "url": "https://livetiming.formula1.com/static/2026/2026-05-24_Canadian_Grand_Prix/2026-05-24_Race/TeamRadio/HAM_44_20260524_173930.mp3",
+   "mood": "happy",
+   "summary": "The driver thanks the team for a strong second place finish."
+  },
+  {
+   "driver": 3,
+   "lap": 68,
+   "url": "https://livetiming.formula1.com/static/2026/2026-05-24_Canadian_Grand_Prix/2026-05-24_Race/TeamRadio/VER_3_20260524_174019.mp3",
+   "mood": "calm",
+   "summary": "The driver congratulates the team on his first podium despite tire difficulties."
+  },
+  {
+   "driver": 43,
+   "lap": 67,
+   "url": "https://livetiming.formula1.com/static/2026/2026-05-24_Canadian_Grand_Prix/2026-05-24_Race/TeamRadio/COL_43_20260524_174314.mp3",
+   "mood": "happy",
+   "summary": "The driver expresses relief and happiness after finishing in sixth position."
+  },
+  {
+   "driver": 30,
+   "lap": 67,
+   "url": "https://livetiming.formula1.com/static/2026/2026-05-24_Canadian_Grand_Prix/2026-05-24_Race/TeamRadio/LAW_30_20260524_174356.mp3",
+   "mood": "calm",
+   "summary": "The driver congratulates his team despite struggling with pace during the race."
+  },
+  {
+   "driver": 43,
+   "lap": 67,
+   "url": "https://livetiming.formula1.com/static/2026/2026-05-24_Canadian_Grand_Prix/2026-05-24_Race/TeamRadio/COL_43_20260524_174426.mp3",
+   "mood": "happy",
+   "summary": "The team celebrates the driver achieving his best ever finish in sixth place."
+  }
+ ]
+}

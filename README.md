@@ -15,9 +15,13 @@ APEX is a premium Formula 1 data analytics and strategy platform. It combines li
 - **Teammate Battle**: In-season head-to-head qualifying and race statistics per team.
 - **Race Replay**: Replay any 2026 race lap by lap, with timing, lap chart, strategy and a "Model vs Reality" view of every pit forecast. Every moment has its own link. No sign-in needed.
 - **Beat the Model**: Call real pit stops yourself and see who scores more, you or the AI. No sign-in needed.
+- **Track Flyover**: Ride a real qualifying lap in 3D on 26 circuits, with true speed, racing line and height. Chase, cockpit, helicopter and whole-track cameras. No sign-in needed.
+- **Legends Head to Head**: Compare any two of the 794 drivers who have started a Grand Prix since 1950. No sign-in needed.
+- **Team Radio**: Clips play inside the replay on the lap they were sent, with an AI mood and a one-line summary.
+- **Live Pit Board**: During a race, every car's chance of stopping on the next lap, the expected lap and the next tyre.
 - **Undercut Simulator**: Fitted on real undercut attempts since 2023, for live races and replays.
 - **Strategy Predictor** (Experimental): XGBoost models that estimate the chance of a pit stop on the next lap, the next tyre, and the laps left to the next stop. See [model scores](#-model-scores).
-- **Global Circuit Hub**: Metadata and topology for all 24 historical and modern F1 circuits.
+- **Global Circuit Hub**: Track maps, speed, braking and throttle traces, and past winners for 28 circuits.
 - **Live Timing**: Real-time race timing with 30s delay via OpenF1 API.
 
 ## 🛠️ Technology Stack
@@ -74,7 +78,7 @@ Scored on 23 races the models never saw (the whole 2026 season), after training 
 
 | Will the driver pit next lap? | Precision | Recall | F1 | PR-AUC |
 |---|---|---|---|---|
-| **Model** | 0.13 | 0.37 | 0.19 | 0.10 |
+| **Model** | 0.13 | 0.36 | 0.19 | 0.10 |
 | Baseline: never pit | 0.00 | 0.00 | 0.00 | 0.03 |
 | Baseline: pit at tyre age 33+ | 0.05 | 0.09 | 0.07 | 0.05 |
 
@@ -92,16 +96,16 @@ Scored on 23 races the models never saw (the whole 2026 season), after training 
 
 | When the model says... | ...it really happens | Laps |
 |---|---|---|
-| 0.8% | 1.4% | 15073 |
-| 3.2% | 2.9% | 5816 |
-| 7.1% | 6.5% | 2873 |
-| 13.8% | 12.6% | 1669 |
-| 24.9% | 16.6% | 429 |
+| 0.8% | 1.4% | 15178 |
+| 3.2% | 2.8% | 5787 |
+| 7.0% | 6.5% | 2842 |
+| 13.7% | 12.9% | 1630 |
+| 24.9% | 16.8% | 423 |
 <!-- ml-scores:end -->
 
 The Strategy Predictor is labelled Experimental: compare it with the baselines above. Its pit calls are still wrong far more often than right.
 
-New races are added by themselves: `.github/workflows/update-replays.yml` runs every Monday and Wednesday, builds a replay of any new race and records how the models did. The models are not retrained, so each new race is a fair test. To do it by hand: `python -m scripts.update_replays`.
+New races are added by themselves: `.github/workflows/update-replays.yml` runs every Monday and Wednesday. It builds a replay of any new race, records how the models did, fetches the team radio, and updates the driver history and the laps of new circuits. The models are not retrained, so each new race is a fair test. To do it by hand: `python -m scripts.update_replays`.
 
 To retrain:
 ```bash
@@ -112,11 +116,23 @@ python -m ml.replay     # race replay files
 python -m pytest tests
 ```
 
+To see the live pages without waiting for a race, start the backend on your computer and play a recorded race into it:
+```bash
+python -m scripts.simulate_live --race 2026-23 --speed 30
+```
+
 ## 🌟 Future Upgrades
-- [ ] **Radio Sentiment Analysis**: AI-driven mood tracking from team radio.
-- [ ] **Live Pit Stop Predictor**: Real-time probability of window openings.
-- [ ] **3D Track Flyover**: Interactive lap walkthroughs.
-- [ ] **H2H Encyclopedia**: Direct historical comparisons between any two legends.
+- [x] **Radio Sentiment Analysis**: AI-driven mood tracking from team radio.
+- [x] **Live Pit Stop Predictor**: Real-time probability of window openings.
+- [x] **3D Track Flyover**: Interactive lap walkthroughs.
+- [x] **H2H Encyclopedia**: Direct historical comparisons between any two legends.
+- [ ] **First live race**: Check the live pit board during the 2027 season opener. So far it is only tested with recorded races.
+- [ ] **Portimão and Istanbul**: Real laps for the flyover, once F1 has raced there in 2027.
+
+## 🙏 Data
+- Driver history: [F1DB](https://github.com/f1db/f1db), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Timing, positions and radio links: [OpenF1](https://openf1.org). Standings and calendar: [Jolpica](https://github.com/jolpica/jolpica-f1).
+- Radio audio plays from Formula 1's own server and is not stored here. This is an unofficial project, not associated with Formula 1.
 
 ---
 *Built by Arnav Garg — for the enthusiasts of the fastest sport on earth.*

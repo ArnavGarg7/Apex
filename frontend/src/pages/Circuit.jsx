@@ -1,38 +1,9 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import PageTransition from '@/components/animations/PageTransition';
 import { useRaceData } from '@/hooks/useRaceData';
+import { ALL_CIRCUITS } from '@/utils/circuitList';
 import * as d3 from 'd3';
-
-// Comprehensive list of all F1 circuits with their canonical IDs for FastF1 lookup
-const ALL_CIRCUITS = [
-  { id: 'bahrain',     name: 'Bahrain',      country: 'BH', flag: '🇧🇭' },
-  { id: 'saudi_arabia',name: 'Saudi Arabia', country: 'SA', flag: '🇸🇦' },
-  { id: 'australia',   name: 'Australia',    country: 'AU', flag: '🇦🇺' },
-  { id: 'japan',       name: 'Japan',        country: 'JP', flag: '🇯🇵' },
-  { id: 'china',       name: 'China',        country: 'CN', flag: '🇨🇳' },
-  { id: 'miami',       name: 'Miami',        country: 'US', flag: '🇺🇸' },
-  { id: 'imola',       name: 'Imola',        country: 'IT', flag: '🇮🇹' },
-  { id: 'monaco',      name: 'Monaco',       country: 'MC', flag: '🇲🇨' },
-  { id: 'canada',      name: 'Canada',       country: 'CA', flag: '🇨🇦' },
-  { id: 'spain',       name: 'Spain',        country: 'ES', flag: '🇪🇸' },
-  { id: 'austria',     name: 'Austria',      country: 'AT', flag: '🇦🇹' },
-  { id: 'silverstone', name: 'Silverstone',  country: 'GB', flag: '🇬🇧' },
-  { id: 'hungary',     name: 'Hungary',      country: 'HU', flag: '🇭🇺' },
-  { id: 'spa',         name: 'Spa',          country: 'BE', flag: '🇧🇪' },
-  { id: 'zandvoort',   name: 'Zandvoort',    country: 'NL', flag: '🇳🇱' },
-  { id: 'monza',       name: 'Monza',        country: 'IT', flag: '🇮🇹' },
-  { id: 'baku',        name: 'Baku',         country: 'AZ', flag: '🇦🇿' },
-  { id: 'singapore',   name: 'Singapore',    country: 'SG', flag: '🇸🇬' },
-  { id: 'austin',      name: 'Austin (COTA)',country: 'US', flag: '🇺🇸' },
-  { id: 'mexico',      name: 'Mexico City',  country: 'MX', flag: '🇲🇽' },
-  { id: 'brazil',      name: 'São Paulo',    country: 'BR', flag: '🇧🇷' },
-  { id: 'vegas',       name: 'Las Vegas',    country: 'US', flag: '🇺🇸' },
-  { id: 'qatar',       name: 'Qatar',        country: 'QA', flag: '🇶🇦' },
-  { id: 'abu_dhabi',   name: 'Abu Dhabi',    country: 'AE', flag: '🇦🇪' },
-  { id: 'madrid',      name: 'Madrid',       country: 'ES', flag: '🇪🇸' },
-  { id: 'portimao',    name: 'Portimão',     country: 'PT', flag: '🇵🇹' },
-  { id: 'istanbul',    name: 'Istanbul',     country: 'TR', flag: '🇹🇷' },
-];
 
 function CircuitSVG({ topology, mode, loading }) {
   if (loading) return (
@@ -109,7 +80,7 @@ export default function Circuit() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    fetch('/data/circuits.json?v=3')
+    fetch('/data/circuits.json?v=4')
       .then(res => res.json())
       .then(data => {
         setCircuitsData(data);
@@ -134,7 +105,7 @@ export default function Circuit() {
 
       <div style={{ marginBottom: 24 }}>
         <h1 style={{ fontSize: '1.2rem', marginBottom: 4 }}>Circuit Explorer</h1>
-        <p style={{ color: '#555', fontSize: '0.8rem' }}>Real telemetry-plotted 2D track maps for every circuit in F1 history.</p>
+        <p style={{ color: '#555', fontSize: '0.8rem' }}>Track maps drawn from real car positions, with speed, braking and throttle.</p>
       </div>
 
       {/* Circuit picker grid */}
@@ -194,6 +165,7 @@ export default function Circuit() {
               ))}
             </div>
           </div>
+          <Link to={`/flyover?track=${selected}`} className="btn btn-primary" style={{ display: 'inline-block', marginTop: 10, color: '#fff', textDecoration: 'none' }}>Fly this track in 3D</Link>
           <CircuitSVG key={`${selected}-${mode}`} topology={topology} mode={mode} loading={topoLoading} />
 
           {/* Legend */}

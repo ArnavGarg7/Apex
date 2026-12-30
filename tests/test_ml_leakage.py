@@ -132,6 +132,7 @@ def test_helpers():
     assert is_safety_car('24') and not is_safety_car('12')
     assert circuit_key('Spanish Grand Prix', 2025) == circuit_key('Barcelona Grand Prix', 2026) == 'barcelona'
     assert circuit_key('Spanish Grand Prix', 2026) == 'madrid'
+    assert circuit_key('Bahrain Grand Prix', 2026) == 'sepang' != circuit_key('Bahrain Grand Prix', 2027)
 
 
 # --- Train, save, load, predict -----------------------------------------------

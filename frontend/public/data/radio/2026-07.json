@@ -1,0 +1,270 @@
+{
+ "clips": [
+  {
+   "driver": 1,
+   "lap": 9,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/NOR_1_20260614_151530.mp3",
+   "mood": "calm",
+   "summary": "The driver asks about tire pace and reports sliding everywhere."
+  },
+  {
+   "driver": 3,
+   "lap": 11,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/VER_3_20260614_151828.mp3",
+   "mood": "calm",
+   "summary": "The driver comments on the tires and speed on the straight."
+  },
+  {
+   "driver": 63,
+   "lap": 12,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/RUS_63_20260614_151935.mp3",
+   "mood": "calm",
+   "summary": "The race engineer informs the driver of the gap behind."
+  },
+  {
+   "driver": 63,
+   "lap": 14,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/RUS_63_20260614_152240.mp3",
+   "mood": "calm",
+   "summary": "The driver asks for a heads-up about the pit strategy."
+  },
+  {
+   "driver": 16,
+   "lap": 15,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/LEC_16_20260614_152415.mp3",
+   "mood": "frustrated",
+   "summary": "The driver refuses to pit to cover a competitor, choosing to stay out."
+  },
+  {
+   "driver": 43,
+   "lap": 19,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/COL_43_20260614_153044.mp3",
+   "mood": "frustrated",
+   "summary": "The driver questions the team order to swap positions with his teammate."
+  },
+  {
+   "driver": 12,
+   "lap": 21,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/ANT_12_20260614_153235.mp3",
+   "mood": "calm",
+   "summary": "The driver asks to switch positions and receives confirmation."
+  },
+  {
+   "driver": 27,
+   "lap": 24,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/HUL_27_20260614_153713.mp3",
+   "mood": "frustrated",
+   "summary": "The driver complains about the car braking."
+  },
+  {
+   "driver": 63,
+   "lap": 29,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/RUS_63_20260614_154302.mp3",
+   "mood": "calm",
+   "summary": "The engineer updates the driver on positions and maintaining lap times."
+  },
+  {
+   "driver": 12,
+   "lap": 29,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/ANT_12_20260614_154351.mp3",
+   "mood": "calm",
+   "summary": "The engineer warns the driver about a penalty risk for track limits."
+  },
+  {
+   "driver": 44,
+   "lap": 32,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/HAM_44_20260614_154710.mp3",
+   "mood": "calm",
+   "summary": "The driver asks about plans and receives strategy updates from the engineer."
+  },
+  {
+   "driver": 12,
+   "lap": 33,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/ANT_12_20260614_154909.mp3",
+   "mood": "calm",
+   "summary": "The engineer reminds Kimi to respect track limits and avoid risks."
+  },
+  {
+   "driver": 44,
+   "lap": 34,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/HAM_44_20260614_155019.mp3",
+   "mood": "calm",
+   "summary": "The driver asks if he is catching up and receives confirmation."
+  },
+  {
+   "driver": 12,
+   "lap": 34,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/ANT_12_20260614_155042.mp3",
+   "mood": "calm",
+   "summary": "The engineer warns Kimi about Norris chasing behind them."
+  },
+  {
+   "driver": 12,
+   "lap": 35,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/ANT_12_20260614_155119.mp3",
+   "mood": "calm",
+   "summary": "The engineer instructs the driver to maintain a gap to Norris."
+  },
+  {
+   "driver": 12,
+   "lap": 37,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/ANT_12_20260614_155413.mp3",
+   "mood": "calm",
+   "summary": "The engineer tells Kimi that they need to cover Norris."
+  },
+  {
+   "driver": 44,
+   "lap": 39,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/HAM_44_20260614_155654.mp3",
+   "mood": "calm",
+   "summary": "The engineer tells the driver to give everything for seven laps."
+  },
+  {
+   "driver": 63,
+   "lap": 40,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/RUS_63_20260614_155835.mp3",
+   "mood": "calm",
+   "summary": "The engineer updates the driver on their race strategy forecast."
+  },
+  {
+   "driver": 44,
+   "lap": 42,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/HAM_44_20260614_160131.mp3",
+   "mood": "happy",
+   "summary": "The driver happily notes that they are in front."
+  },
+  {
+   "driver": 44,
+   "lap": 42,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/HAM_44_20260614_160155.mp3",
+   "mood": "calm",
+   "summary": "A quick radio check is performed."
+  },
+  {
+   "driver": 63,
+   "lap": 43,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/RUS_63_20260614_160340.mp3",
+   "mood": "calm",
+   "summary": "The engineer reports the remaining laps and the gap behind."
+  },
+  {
+   "driver": 1,
+   "lap": 49,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/NOR_1_20260614_161143.mp3",
+   "mood": "frustrated",
+   "summary": "The driver complains about his pace and difficulty finding a rhythm."
+  },
+  {
+   "driver": 1,
+   "lap": 50,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/NOR_1_20260614_161310.mp3",
+   "mood": "calm",
+   "summary": "The engineer advises the driver to close in on the car ahead."
+  },
+  {
+   "driver": 44,
+   "lap": 51,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/HAM_44_20260614_161436.mp3",
+   "mood": "calm",
+   "summary": "The engineer encourages the driver with fifteen laps remaining."
+  },
+  {
+   "driver": 12,
+   "lap": 52,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/ANT_12_20260614_161533.mp3",
+   "mood": "calm",
+   "summary": "The engineer reports the gap to the car behind and the driver acknowledges."
+  },
+  {
+   "driver": 63,
+   "lap": 52,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/RUS_63_20260614_161559.mp3",
+   "mood": "calm",
+   "summary": "The engineer tells George to pick up his pace."
+  },
+  {
+   "driver": 1,
+   "lap": 53,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/NOR_1_20260614_161650.mp3",
+   "mood": "calm",
+   "summary": "The engineer reports another driver's track limit violations to the driver."
+  },
+  {
+   "driver": 44,
+   "lap": 59,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/HAM_44_20260614_162432.mp3",
+   "mood": "calm",
+   "summary": "The driver reports an issue with steering weight to the engineer."
+  },
+  {
+   "driver": 12,
+   "lap": 62,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/ANT_12_20260614_162900.mp3",
+   "mood": "calm",
+   "summary": "The engineer warns the driver about track limits and remaining laps."
+  },
+  {
+   "driver": 16,
+   "lap": 62,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/LEC_16_20260614_162944.mp3",
+   "mood": "frustrated",
+   "summary": "The driver frantically reports losing power steering during the session."
+  },
+  {
+   "driver": 44,
+   "lap": 66,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/HAM_44_20260614_163708.mp3",
+   "mood": "happy",
+   "summary": "The driver emotionally thanks the team after achieving his dream."
+  },
+  {
+   "driver": 44,
+   "lap": 66,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/HAM_44_20260614_163825.mp3",
+   "mood": "happy",
+   "summary": "The driver excitedly celebrates and thanks the team for great pit stops."
+  },
+  {
+   "driver": 1,
+   "lap": 66,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/NOR_1_20260614_164037.mp3",
+   "mood": "calm",
+   "summary": "The driver says they need to catch up."
+  },
+  {
+   "driver": 63,
+   "lap": 66,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/RUS_63_20260614_164059.mp3",
+   "mood": "calm",
+   "summary": "The driver acknowledges that it was a tough race for the team."
+  },
+  {
+   "driver": 41,
+   "lap": 65,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/LIN_41_20260614_164234.mp3",
+   "mood": "calm",
+   "summary": "The driver thanks the team and wants to review where they lost time."
+  },
+  {
+   "driver": 3,
+   "lap": 66,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/VER_3_20260614_164252.mp3",
+   "mood": "calm",
+   "summary": "The driver comments on the race and acknowledges the pace of those ahead."
+  },
+  {
+   "driver": 43,
+   "lap": 65,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/COL_43_20260614_164437.mp3",
+   "mood": "calm",
+   "summary": "The engineer congratulates the driver on the race finish."
+  },
+  {
+   "driver": 6,
+   "lap": 65,
+   "url": "https://livetiming.formula1.com/static/2026/2026-06-14_Barcelona_Grand_Prix/2026-06-14_Race/TeamRadio/HAD_6_20260614_164656.mp3",
+   "mood": "frustrated",
+   "summary": "The driver expresses frustration that the whole weekend has been terrible."
+  }
+ ]
+}

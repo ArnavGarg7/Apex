@@ -58,6 +58,8 @@ def circuit_key(event_name: str, season: int) -> str:
     key = str(event_name).lower().replace('grand prix', '').strip().replace(' ', '_')
     if key == 'spanish':  # the Spanish GP moved to Madrid in 2026
         return 'madrid' if season >= 2026 else 'barcelona'
+    if key == 'bahrain' and season == 2026:  # 'Bahrain Grand Prix in Malaysia'
+        return 'sepang'
     return _EVENT_ALIASES.get(key, key)
 
 

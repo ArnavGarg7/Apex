@@ -1,0 +1,242 @@
+{
+ "clips": [
+  {
+   "driver": 63,
+   "lap": 2,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-26_Hungarian_Grand_Prix/2026-07-26_Race/TeamRadio/RUS_63_20260726_150501.mp3",
+   "mood": "calm",
+   "summary": "The engineer reports an issue with the throttle pedal."
+  },
+  {
+   "driver": 3,
+   "lap": 6,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-26_Hungarian_Grand_Prix/2026-07-26_Race/TeamRadio/VER_3_20260726_151141.mp3",
+   "mood": "frustrated",
+   "summary": "The driver reports that the damping has failed again."
+  },
+  {
+   "driver": 1,
+   "lap": 10,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-26_Hungarian_Grand_Prix/2026-07-26_Race/TeamRadio/NOR_1_20260726_151629.mp3",
+   "mood": "calm",
+   "summary": "The driver reports dirty air despite feeling faster."
+  },
+  {
+   "driver": 81,
+   "lap": 10,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-26_Hungarian_Grand_Prix/2026-07-26_Race/TeamRadio/PIA_81_20260726_151736.mp3",
+   "mood": "calm",
+   "summary": "The driver confirms that the tires feel good."
+  },
+  {
+   "driver": 3,
+   "lap": 11,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-26_Hungarian_Grand_Prix/2026-07-26_Race/TeamRadio/VER_3_20260726_151824.mp3",
+   "mood": "frustrated",
+   "summary": "The driver complains about an issue with the gear shifts."
+  },
+  {
+   "driver": 44,
+   "lap": 11,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-26_Hungarian_Grand_Prix/2026-07-26_Race/TeamRadio/HAM_44_20260726_151851.mp3",
+   "mood": "frustrated",
+   "summary": "The driver remarks that the pace was really slow."
+  },
+  {
+   "driver": 3,
+   "lap": 17,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-26_Hungarian_Grand_Prix/2026-07-26_Race/TeamRadio/VER_3_20260726_152648.mp3",
+   "mood": "frustrated",
+   "summary": "The driver complains about another car moving under braking."
+  },
+  {
+   "driver": 81,
+   "lap": 26,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-26_Hungarian_Grand_Prix/2026-07-26_Race/TeamRadio/PIA_81_20260726_153950.mp3",
+   "mood": "calm",
+   "summary": "The driver states that the tires do not feel great."
+  },
+  {
+   "driver": 16,
+   "lap": 27,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-26_Hungarian_Grand_Prix/2026-07-26_Race/TeamRadio/LEC_16_20260726_154053.mp3",
+   "mood": "calm",
+   "summary": "The race engineer provides timing information to the driver."
+  },
+  {
+   "driver": 1,
+   "lap": 30,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-26_Hungarian_Grand_Prix/2026-07-26_Race/TeamRadio/NOR_1_20260726_154526.mp3",
+   "mood": "calm",
+   "summary": "The engineer advises the driver to get back into his driving rhythm."
+  },
+  {
+   "driver": 1,
+   "lap": 32,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-26_Hungarian_Grand_Prix/2026-07-26_Race/TeamRadio/NOR_1_20260726_154842.mp3",
+   "mood": "frustrated",
+   "summary": "The driver demands to pass a car while the engineer updates him."
+  },
+  {
+   "driver": 1,
+   "lap": 33,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-26_Hungarian_Grand_Prix/2026-07-26_Race/TeamRadio/NOR_1_20260726_154941.mp3",
+   "mood": "frustrated",
+   "summary": "The driver complains about not being allowed to pass a slower car."
+  },
+  {
+   "driver": 1,
+   "lap": 33,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-26_Hungarian_Grand_Prix/2026-07-26_Race/TeamRadio/NOR_1_20260726_155006.mp3",
+   "mood": "calm",
+   "summary": "The engineer informs the driver that Alonso is ten seconds behind."
+  },
+  {
+   "driver": 44,
+   "lap": 35,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-26_Hungarian_Grand_Prix/2026-07-26_Race/TeamRadio/HAM_44_20260726_155318.mp3",
+   "mood": "calm",
+   "summary": "The engineer instructs the driver to fight Max before managing his tires."
+  },
+  {
+   "driver": 81,
+   "lap": 38,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-26_Hungarian_Grand_Prix/2026-07-26_Race/TeamRadio/PIA_81_20260726_155750.mp3",
+   "mood": "frustrated",
+   "summary": "The driver frustratedly reports a problem on the track."
+  },
+  {
+   "driver": 81,
+   "lap": 39,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-26_Hungarian_Grand_Prix/2026-07-26_Race/TeamRadio/PIA_81_20260726_155835.mp3",
+   "mood": "angry",
+   "summary": "The driver furiously yells at other drivers to move out of the way."
+  },
+  {
+   "driver": 81,
+   "lap": 41,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-26_Hungarian_Grand_Prix/2026-07-26_Race/TeamRadio/PIA_81_20260726_160114.mp3",
+   "mood": "frustrated",
+   "summary": "The driver reports tyre degradation while the team targets finishing on this set."
+  },
+  {
+   "driver": 1,
+   "lap": 43,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-26_Hungarian_Grand_Prix/2026-07-26_Race/TeamRadio/NOR_1_20260726_160406.mp3",
+   "mood": "calm",
+   "summary": "The engineer praises the driver's lap time and advises measured driving."
+  },
+  {
+   "driver": 12,
+   "lap": 49,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-26_Hungarian_Grand_Prix/2026-07-26_Race/TeamRadio/ANT_12_20260726_161227.mp3",
+   "mood": "calm",
+   "summary": "The engineer reminds the driver to observe track limits at turn seven."
+  },
+  {
+   "driver": 16,
+   "lap": 50,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-26_Hungarian_Grand_Prix/2026-07-26_Race/TeamRadio/LEC_16_20260726_161356.mp3",
+   "mood": "frustrated",
+   "summary": "The driver complains about overheating tyres and questions the engineer's advice."
+  },
+  {
+   "driver": 3,
+   "lap": 50,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-26_Hungarian_Grand_Prix/2026-07-26_Race/TeamRadio/VER_3_20260726_161437.mp3",
+   "mood": "calm",
+   "summary": "The engineer encourages the driver to keep pushing until the end."
+  },
+  {
+   "driver": 12,
+   "lap": 53,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-26_Hungarian_Grand_Prix/2026-07-26_Race/TeamRadio/ANT_12_20260726_161904.mp3",
+   "mood": "tense",
+   "summary": "The driver questions tyre longevity while the engineer instructs him to boost."
+  },
+  {
+   "driver": 1,
+   "lap": 54,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-26_Hungarian_Grand_Prix/2026-07-26_Race/TeamRadio/NOR_1_20260726_161945.mp3",
+   "mood": "calm",
+   "summary": "The engineer instructs the driver to eliminate oversteer snaps in specific turns."
+  },
+  {
+   "driver": 12,
+   "lap": 55,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-26_Hungarian_Grand_Prix/2026-07-26_Race/TeamRadio/ANT_12_20260726_162136.mp3",
+   "mood": "calm",
+   "summary": "The driver asks about his race position and the engineer reports potential gains."
+  },
+  {
+   "driver": 12,
+   "lap": 57,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-26_Hungarian_Grand_Prix/2026-07-26_Race/TeamRadio/ANT_12_20260726_162520.mp3",
+   "mood": "calm",
+   "summary": "The driver believes he was ahead and his engineer agrees."
+  },
+  {
+   "driver": 1,
+   "lap": 67,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-26_Hungarian_Grand_Prix/2026-07-26_Race/TeamRadio/NOR_1_20260726_163816.mp3",
+   "mood": "calm",
+   "summary": "The engineer discusses a potential issue with another car."
+  },
+  {
+   "driver": 44,
+   "lap": 68,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-26_Hungarian_Grand_Prix/2026-07-26_Race/TeamRadio/HAM_44_20260726_164018.mp3",
+   "mood": "frustrated",
+   "summary": "The driver expresses frustration over a pit lane speeding penalty."
+  },
+  {
+   "driver": 1,
+   "lap": 70,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-26_Hungarian_Grand_Prix/2026-07-26_Race/TeamRadio/NOR_1_20260726_164359.mp3",
+   "mood": "happy",
+   "summary": "The driver happily praises the car and thanks his team."
+  },
+  {
+   "driver": 3,
+   "lap": 70,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-26_Hungarian_Grand_Prix/2026-07-26_Race/TeamRadio/VER_3_20260726_164505.mp3",
+   "mood": "calm",
+   "summary": "The engineer praises the driver's performance after the race."
+  },
+  {
+   "driver": 1,
+   "lap": 70,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-26_Hungarian_Grand_Prix/2026-07-26_Race/TeamRadio/NOR_1_20260726_164736.mp3",
+   "mood": "happy",
+   "summary": "The driver thanks a team member and feels proud of his effort."
+  },
+  {
+   "driver": 43,
+   "lap": 68,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-26_Hungarian_Grand_Prix/2026-07-26_Race/TeamRadio/COL_43_20260726_164802.mp3",
+   "mood": "frustrated",
+   "summary": "The driver complains about his slow pace."
+  },
+  {
+   "driver": 31,
+   "lap": 68,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-26_Hungarian_Grand_Prix/2026-07-26_Race/TeamRadio/OCO_31_20260726_164834.mp3",
+   "mood": "calm",
+   "summary": "The driver encourages his team after a difficult race."
+  },
+  {
+   "driver": 30,
+   "lap": 69,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-26_Hungarian_Grand_Prix/2026-07-26_Race/TeamRadio/LAW_30_20260726_164928.mp3",
+   "mood": "happy",
+   "summary": "The driver praises the team for a great strategy and car performance."
+  },
+  {
+   "driver": 12,
+   "lap": 70,
+   "url": "https://livetiming.formula1.com/static/2026/2026-07-26_Hungarian_Grand_Prix/2026-07-26_Race/TeamRadio/ANT_12_20260726_165018.mp3",
+   "mood": "calm",
+   "summary": "The driver thanks the team for third place after a tough weekend."
+  }
+ ]
+}

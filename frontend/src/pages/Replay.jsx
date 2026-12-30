@@ -6,6 +6,7 @@ import TimingTable from '@/components/live/TimingTable';
 import LapChart from '@/components/live/LapChart';
 import StrategyPanel from '@/components/strategy/StrategyPanel';
 import UndercutSim from '@/components/strategy/UndercutSim';
+import RadioTab from '@/components/replay/RadioTab';
 import ModelVsReality from '@/components/replay/ModelVsReality';
 import SeasonForm from '@/components/replay/SeasonForm';
 import ShareButton from '@/components/shared/ShareButton';
@@ -13,7 +14,7 @@ import { lapChartAt, predictionAt, timingAt } from '@/utils/replay';
 import { loadReplay, loadReplayIndex } from '@/utils/replayFiles';
 import { readReplayLink, replayLink } from '@/utils/replayLink';
 
-const TAB_LABELS = [['timing', 'TIMING'], ['chart', 'LAP CHART'], ['strategy', 'STRATEGY'], ['reality', 'MODEL VS REALITY']];
+const TAB_LABELS = [['timing', 'TIMING'], ['chart', 'LAP CHART'], ['strategy', 'STRATEGY'], ['radio', 'TEAM RADIO'], ['reality', 'MODEL VS REALITY']];
 const SPEEDS = [1, 2, 4];
 const MS_PER_LAP = 1600;
 
@@ -163,6 +164,7 @@ export default function Replay() {
           {tab === 'timing' && <div className="panel"><TimingTable data={rows} /></div>}
           {tab === 'chart' && <div className="panel"><LapChart data={chart} width={900} height={440} animate={false} maxLap={total} /></div>}
           {tab === 'strategy' && <StrategyTab replay={replay} rows={rows} lap={lap} driver={driver} onDriver={setDriver} />}
+          {tab === 'radio' && <RadioTab file={race.file} replay={replay} lap={lap} driver={driver} onDriver={setDriver} />}
           {tab === 'reality' && (
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 }}>
               <div className="panel" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14, flexWrap: 'wrap', padding: '14px 18px' }}>
