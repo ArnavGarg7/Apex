@@ -6,8 +6,12 @@ import os
 import json
 import asyncio
 import logging
+import time
 from pathlib import Path
-from fastapi import APIRouter, Query, HTTPException
+from typing import Optional
+from fastapi import APIRouter, Depends, Query
+from backend.config import get_settings
+from backend.dependencies import require_auth
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -20,7 +24,11 @@ def _load_cached_story(year: int, round_num: int) -> dict | None:
     path = STORY_CACHE_DIR / f"{year}_{round_num}.json"
     if path.exists():
         try:
-            return json.loads(path.read_text(encoding='utf-8'))
+            story = json.loads(path.read_text(encoding='utf-8'))
+            # A plain-text fallback is kept for an hour, then the AI is tried again
+            if not story.get('ai_generated') and time.time() - path.stat().st_mtime > 3600:
+                return None
+            return story
         except Exception:
             return None
     return None
@@ -37,9 +45,15 @@ def _save_story(year: int, round_num: int, story: dict):
 def _generate_story(year: int, round_num: int) -> dict:
     """Synchronous: fetch race data + call Gemini to produce narrative."""
     from backend.services import fastf1_service as ff1
+    from backend.services import openf1_history
 
     # 1. Get structured race data
-    race_data = ff1.get_race_story_data(year, round_num)
+    race_data = None
+    try:
+        race_data = openf1_history.get_race_story_data(year, round_num)
+    except Exception as e:
+        logger.warning(f"Open race data failed, trying FastF1: {e}")
+    race_data = race_data or ff1.get_race_story_data(year, round_num)
     if not race_data:
         return {"error": "No race data available for this round.", "story": None}
 
@@ -74,13 +88,14 @@ Instructions:
 """
 
     # 3. Call Gemini via REST
+    ai_generated = False
     try:
         import httpx
-        api_key = os.getenv('GEMINI_API_KEY')
+        api_key = get_settings().GEMINI_API_KEY
         if not api_key:
             raise ValueError("GEMINI_API_KEY not set")
             
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={api_key}"
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{get_settings().GEMINI_MODEL}:generateContent?key={api_key}"
         payload = {
             "contents": [{"parts": [{"text": prompt}]}]
         }
@@ -92,6 +107,9 @@ Instructions:
             resp_data = res.json()
             story_text = resp_data.get("candidates", [{}])[0].get("content", {}).get("parts", [{}])[0].get("text", "")
             story_text = story_text.strip()
+            if not story_text:
+                raise ValueError("Gemini returned an empty story")
+            ai_generated = True
             
     except Exception as e:
         logger.error(f"Gemini storyteller error: {e}")
@@ -109,6 +127,7 @@ Instructions:
         "winner": winner,
         "winner_team": winner_team,
         "story": story_text,
+        "ai_generated": ai_generated,
         "top5": top5,
         "sc_laps": sc_laps,
         "dnfs": dnf_list,
@@ -117,41 +136,41 @@ Instructions:
     return result
 
 
+_story_lock = asyncio.Lock()
+
+
+async def _get_or_create_story(year: int, round_num: int) -> dict:
+    """Cached story, or a new one. The lock stops duplicate Gemini calls."""
+    async with _story_lock:
+        cached = _load_cached_story(year, round_num)
+        if cached:
+            return {**cached, 'cached': True}
+        result = await asyncio.get_event_loop().run_in_executor(None, _generate_story, year, round_num)
+        if result.get('story') and 'error' not in result:
+            _save_story(year, round_num, result)
+        return result
+
+
 @router.get('/race')
-async def get_race_story(year: int = Query(2025), round: int = Query(1)):
-    """
-    Returns an AI-generated 3-paragraph race narrative for the given round.
-    Caches result to disk so Gemini is never called twice for the same race.
-    """
-    # Serve from cache if available
-    cached = _load_cached_story(year, round)
-    if cached:
-        cached['cached'] = True
-        return cached
-
-    # Generate fresh
-    loop = asyncio.get_event_loop()
-    result = await loop.run_in_executor(None, _generate_story, year, round)
-
-    if result.get('story') and 'error' not in result:
-        _save_story(year, round, result)
-
-    return result
+async def get_race_story(year: int = Query(2025), round: int = Query(1), user=Depends(require_auth)):
+    """AI-generated 3-paragraph race narrative for the given round, cached on disk."""
+    return await _get_or_create_story(year, round)
 
 
 @router.get('/latest')
-async def get_latest_story(year: int = Query(2025)):
-    """Returns the most recently cached story for a season (for Dashboard widget)."""
-    stories = []
-    for f in STORY_CACHE_DIR.glob(f"{year}_*.json"):
-        try:
-            data = json.loads(f.read_text(encoding='utf-8'))
-            stories.append(data)
-        except Exception:
-            continue
-    if not stories:
+async def get_latest_story(year: Optional[int] = Query(None), user=Depends(require_auth)):
+    """
+    Story of the most recent finished race (Dashboard widget). Generated on demand:
+    Cloud Run wipes the disk cache whenever it scales to zero, so a cache-only
+    lookup would almost always come back empty.
+    """
+    from backend.services import season_service
+    loop = asyncio.get_event_loop()
+    season = await loop.run_in_executor(None, season_service.get_season_summary)
+    round_num = season['last_round']
+    if year and year != season['stats_year']:
+        events = await loop.run_in_executor(None, season_service.get_calendar, year)
+        round_num = events[-1]['round_number'] if events and year < season['stats_year'] else None
+    if not round_num:
         return {"story": None, "event_name": None}
-    # Return highest round number cached
-    latest = max(stories, key=lambda s: s.get('round', 0))
-    latest['cached'] = True
-    return latest
+    return await _get_or_create_story(year or season['stats_year'], round_num)

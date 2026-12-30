@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef } from 'react';
 import PageTransition from '@/components/animations/PageTransition';
 import { useRaceData } from '@/hooks/useRaceData';
+import { latestResultsYear, seasonOptions } from '@/hooks/useSeason';
 import { useUserStore } from '@/store/userStore';
 import { getTeamColor } from '@/utils/f1Colors';
 import * as d3 from 'd3';
@@ -168,7 +169,7 @@ function RacePaceChart({ data1 = [], data2 = [], color1 = '#E10600', color2 = '#
 // ── Main Page ───────────────────────────────────────────────────────────────
 export default function HeadToHead() {
   const [mode,    setMode]    = useState('quali'); // 'quali' | 'race'
-  const [year,    setYear]    = useState(2024);
+  const [year,    setYear]    = useState(latestResultsYear);
   const [round,   setRound]   = useState(1);
   const [driver1, setDriver1] = useState('');
   const [driver2, setDriver2] = useState('');
@@ -201,7 +202,10 @@ export default function HeadToHead() {
         `${API_BASE}/api/historical/${endpoint}?year=${year}&round=${round}&driver1=${driver1}&driver2=${driver2}`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        throw new Error(typeof body?.detail === 'string' ? body.detail : `HTTP ${res.status}`);
+      }
       const json = await res.json();
       setCompData(json);
     } catch (e) {
@@ -224,7 +228,7 @@ export default function HeadToHead() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 24 }}>
         <div>
           <h1 style={{ fontSize: '1.2rem', marginBottom: 4 }}>Compare Analyzer</h1>
-          <p style={{ color: '#555', fontSize: '0.8rem' }}>Deep-dive into 2018–2025 performance data.</p>
+          <p style={{ color: '#555', fontSize: '0.8rem' }}>Deep-dive into lap data from 2023 onwards.</p>
         </div>
         
         {/* Mode Toggle */}
@@ -261,7 +265,7 @@ export default function HeadToHead() {
         <div className="field">
           <label className="label">SEASON</label>
           <select value={year} onChange={e => { setYear(Number(e.target.value)); setDriver1(''); setDriver2(''); setCompData(null); }} className="apex-select">
-            {[2025,2024,2023,2022,2021,2020,2019,2018].map(y => <option key={y} value={y}>{y}</option>)}
+            {seasonOptions(undefined, 2023).map(y => <option key={y} value={y}>{y}</option>)}
           </select>
         </div>
 
@@ -328,7 +332,7 @@ export default function HeadToHead() {
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '60px 0', gap: 16 }}>
           <div className="apex-spinner" style={{ width: 36, height: 36, borderWidth: 3 }} />
           <div style={{ fontFamily: 'Orbitron, monospace', fontSize: '0.55rem', color: '#444', letterSpacing: '0.2em', animation: 'breathe 2s ease-in-out infinite' }}>
-            EXTRACTING {mode === 'quali' ? 'TELEMETRY' : 'RACE LAPS'} FROM FASTF1...
+            EXTRACTING {mode === 'quali' ? 'TELEMETRY' : 'RACE LAPS'}...
           </div>
         </div>
       )}

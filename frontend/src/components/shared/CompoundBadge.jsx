@@ -21,7 +21,7 @@ export default function CompoundBadge({ compound, size = 'sm', showName = false 
         padding: isLarge ? '4px 10px' : '2px 7px',
         borderRadius: 100,
         background: color,
-        color: compound === 'MEDIUM' ? '#000' : '#fff',
+        color: ['MEDIUM', 'HARD'].includes(compound) ? '#000' : '#fff',
         fontFamily: 'Orbitron, monospace',
         fontSize: isLarge ? '0.7rem' : '0.6rem',
         fontWeight: 700,

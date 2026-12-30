@@ -10,6 +10,7 @@ import logging
 logger = logging.getLogger(__name__)
 
 _initialized = False
+DEV_USER = {"uid": "dev-user", "email": "dev@apex.app", "name": "Dev User"}
 
 
 def _init_firebase():
@@ -25,8 +26,7 @@ def _init_firebase():
         cred = credentials.Certificate(json.loads(settings.FIREBASE_CREDENTIALS_JSON))
         firebase_admin.initialize_app(cred)
     else:
-        # Development: allow un-authenticated calls when no Firebase config
-        logger.warning("No Firebase credentials found — auth disabled in dev mode")
+        logger.warning("No Firebase credentials found: only development mode can sign in")
         _initialized = True
         return
     _initialized = True
@@ -36,29 +36,16 @@ async def verify_token(token: str) -> dict | None:
     """
     Verify a Firebase ID token.
     Returns decoded claims dict on success, None on failure.
-    Robust fallback for development/testing if token is a dummy.
+
+    Only local development accepts placeholder tokens. Everywhere else a token must
+    be a real one: missing credentials or any error means "not signed in".
     """
-    _init_firebase()
-    
-    # DEV FALLBACK: If token is a dummy or we are in development and it fails
-    if token in ["dev-token", "dummy-token"] or get_settings().APP_ENV == "development":
-        if len(token.split('.')) != 3: # Not a JWT
-            return {"uid": "dev-user", "email": "dev@apex.app", "name": "Dev User"}
-
+    development = get_settings().APP_ENV == "development"
+    if development and len(token.split('.')) != 3:  # not a JWT, e.g. "dummy-token"
+        return DEV_USER
     try:
-        # Check if Firebase was actually initialized
-        from firebase_admin import get_app
-        try:
-            get_app()
-        except ValueError:
-            # Emulate a successful verify if admin isn't configured
-            return {"uid": "dev-user", "email": "dev@apex.app"}
-
-        decoded = fb_auth.verify_id_token(token)
-        return decoded
+        _init_firebase()
+        return fb_auth.verify_id_token(token)
     except Exception as e:
         logger.warning(f"Token verification failed: {e}")
-        # Final safety net for dev mode
-        if get_settings().APP_ENV == "development":
-            return {"uid": "dev-user", "email": "dev@apex.app"}
-        return None
+        return DEV_USER if development else None

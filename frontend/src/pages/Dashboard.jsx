@@ -1,7 +1,7 @@
 // src/pages/Dashboard.jsx — Rich dashboard with stats panels and next-race widget
-import { useEffect, useState } from 'react';
 import PageTransition from '@/components/animations/PageTransition';
 import { useRaceData } from '@/hooks/useRaceData';
+import { useSeason, latestResultsYear } from '@/hooks/useSeason';
 import { useSessionStore } from '@/store/sessionStore';
 import TimingTable from '@/components/live/TimingTable';
 import MagneticWrapper from '@/components/animations/MagneticWrapper';
@@ -11,24 +11,17 @@ import { getTeamColor } from '@/utils/f1Colors';
 
 export default function Dashboard() {
   const { isLive, currentSession, timingData } = useSessionStore();
-  const { data: standings } = useRaceData('/api/standings/2026', { immediate: true });
-  const { data: calendar  } = useRaceData('/api/calendar/2026',  { immediate: true });
-
+  const { season } = useSeason();
+  const statsYear  = season?.stats_year ?? latestResultsYear();
+  const { data: standings } = useRaceData(`/api/standings/${statsYear}`, { immediate: true });
 
   const leader         = standings?.drivers?.[0];
-  const nextRace       = (calendar || []).find(e => {
-    const d = e.session5_date || e.session5;
-    return d && new Date(d) > new Date();
-  });
-  const completedRaces = (calendar || []).filter(e => {
-    const d = e.session5_date || e.session5;
-    return d && new Date(d) < new Date();
-  }).length;
+  const nextRace       = season?.next_race;
 
   const stats = [
     { label: 'Session',   value: currentSession?.session_name     || 'Off-Season' },
     { label: 'Status',    value: isLive ? 'LIVE' : (currentSession?.status || 'Ready') },
-    { label: 'Circuit',   value: currentSession?.circuit_short_name || 'Await Round 1' },
+    { label: 'Circuit',   value: currentSession?.circuit_short_name || (nextRace ? `Next: ${nextRace.location}` : 'Await Round 1') },
   ];
 
   return (
@@ -45,7 +38,7 @@ export default function Dashboard() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
           {isLive && <span className="badge badge-live">LIVE</span>}
           <span style={{ fontFamily: 'Titillium Web', fontSize: '0.78rem', color: '#555' }}>
-            {currentSession?.session_name || 'No active session · 2026 Season overview below'}
+            {currentSession?.session_name || `No active session · ${statsYear} season overview below`}
           </span>
         </div>
       </div>
@@ -116,9 +109,9 @@ export default function Dashboard() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14 }}>
         {[
           {
-            label: 'Races Completed',
-            value: completedRaces || '--',
-            sub: 'of ' + (calendar?.length || '--') + ' rounds',
+            label: `${statsYear} Races Completed`,
+            value: season?.races_completed ?? '--',
+            sub: `of ${season?.races_total ?? '--'} rounds`,
             color: '#3671C6',
           },
           {
@@ -136,7 +129,7 @@ export default function Dashboard() {
           {
             label: 'Next Race',
             value: nextRace?.location || 'TBD',
-            sub: nextRace?.event_name || 'Calendar updating…',
+            sub: nextRace ? `${nextRace.event_name} · ${new Date(nextRace.session5_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}` : 'Calendar updating…',
             color: '#39B54A',
           },
         ].map(({ label, value, sub, color }) => (
@@ -152,7 +145,7 @@ export default function Dashboard() {
 
       {/* AI Race Storyteller — latest completed race */}
       <div style={{ marginTop: 20 }}>
-        <RaceStory year={2025} />
+        <RaceStory />
       </div>
     </PageTransition>
   );

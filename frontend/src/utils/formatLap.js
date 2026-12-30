@@ -2,16 +2,15 @@
 
 /**
  * Format a lap time in seconds to M:SS.mmm
- * @param {number|null} seconds
+ * @param {number|string|null} seconds
  * @returns {string}
  */
 export function formatLapTime(seconds) {
-  if (seconds == null || isNaN(seconds)) return '--:--.---';
-  const mins = Math.floor(seconds / 60);
-  const secs = seconds % 60;
-  const s = Math.floor(secs).toString().padStart(2, '0');
-  const ms = Math.round((secs % 1) * 1000).toString().padStart(3, '0');
-  return `${mins}:${s}.${ms}`;
+  // The live feed sends lap times already formatted, e.g. "1:23.456"
+  if (typeof seconds === 'string' && seconds.includes(':')) return seconds;
+  if (seconds == null || seconds === '' || isNaN(seconds)) return '--:--.---';
+  const ms = Math.round(Number(seconds) * 1000);
+  return `${Math.floor(ms / 60000)}:${((ms % 60000) / 1000).toFixed(3).padStart(6, '0')}`;
 }
 
 /**

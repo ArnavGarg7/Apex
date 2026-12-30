@@ -1,0 +1,24 @@
+{
+  "intercept": 1.5617398403449545,
+  "coefficients": {
+    "gap": -1.4330653073451851,
+    "response": 0.6795848102187945,
+    "defender_age": 0.2812640989587146,
+    "attacker_age": -0.2728848203850212
+  },
+  "chance_intercept": -0.2932852542196245,
+  "chance_slope": 0.4637658616635914,
+  "max_gap_s": 6.0,
+  "max_response_laps": 6,
+  "test": {
+    "season": 2026,
+    "attempts": 124,
+    "trained_on": 848,
+    "success_rate": 0.258,
+    "accuracy": 0.79,
+    "baseline_accuracy": 0.75,
+    "brier": 0.149,
+    "baseline_brier": 0.196,
+    "median_error_s": 2.11
+  }
+}

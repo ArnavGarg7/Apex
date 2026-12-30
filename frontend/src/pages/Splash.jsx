@@ -39,8 +39,8 @@ function Loader() {
 }
 
 function F1CarModel() {
-  // Append version string to force CDN/Browser to download the fresh uncompressed model
-  const { scene } = useGLTF('/assets/models/f1-car.glb?v=4.14');
+  // Browsers cache this file for a year: raise the version whenever it changes
+  const { scene } = useGLTF('/assets/models/f1-car.glb?v=5');
   return <primitive object={scene} scale={1} position={[0, -0.2, 0]} />;
 }
 

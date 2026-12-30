@@ -1,114 +1,92 @@
 // src/components/strategy/UndercutSim.jsx
+// Works on any timing table: a live race or a replay.
 import { useState } from 'react';
-import { motion } from 'framer-motion';
+import model from '@/data/undercutModel.json';
+import { simulateUndercut } from '@/utils/undercut';
 
-const NEEDLE_MIN = -120;
-const NEEDLE_MAX =  120;
+const LABEL = { fontFamily: 'Orbitron, monospace', fontSize: '0.55rem', letterSpacing: '0.1em', color: '#777' };
+const SELECT = { background: '#1A1A1A', border: '1px solid #333', color: '#fff', padding: '6px 10px', borderRadius: 4, fontFamily: 'Orbitron, monospace', fontSize: '0.65rem' };
 
-function probToColor(p) {
-  if (p > 0.80) return '#39B54A';
-  if (p > 0.60) return '#1B9A1B';
-  if (p > 0.40) return '#F59E0B';
-  return '#808080';
+function verdict(chance) {
+  if (chance >= 0.6) return { text: 'UNDERCUT IS ON', color: '#39B54A' };
+  if (chance >= 0.4) return { text: 'TOSS-UP', color: '#F59E0B' };
+  return { text: 'STAY OUT', color: '#909090' };
 }
 
-export default function UndercutSim({ result, onSimulate, drivers = [] }) {
+function DriverSelect({ id, label, value, onChange, rows }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <label htmlFor={id} style={LABEL}>{label}</label>
+      <select id={id} value={value} onChange={(e) => onChange(Number(e.target.value))} style={SELECT}>
+        <option value="">Select driver</option>
+        {rows.map((r) => <option key={r.driver_number} value={r.driver_number}>P{r.position} {r.driver_code}</option>)}
+      </select>
+    </div>
+  );
+}
+
+export default function UndercutSim({ rows = [] }) {
   const [attacker, setAttacker] = useState('');
   const [defender, setDefender] = useState('');
-  const [offset,   setOffset]   = useState(0);
+  const [response, setResponse] = useState(1);
 
-  const prob = result?.undercut_probability || 0;
-  const ang  = NEEDLE_MIN + prob * (NEEDLE_MAX - NEEDLE_MIN);
-  const color = probToColor(prob);
+  const running = rows.filter((r) => !r.out);
+  const find = (number) => running.find((r) => r.driver_number === number);
+  const pickAttacker = (number) => {
+    setAttacker(number);
+    // The natural target is the car directly ahead
+    const ahead = running[running.findIndex((r) => r.driver_number === number) - 1];
+    setDefender(ahead?.driver_number ?? '');
+  };
+
+  const a = find(attacker);
+  const d = find(defender);
+  const result = attacker && defender ? simulateUndercut(model, a, d, response) : null;
+  const { text, color } = verdict(result?.chance ?? 0);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      {/* Controls */}
-      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+        <DriverSelect id="undercut-attacker" label="PITS FIRST" value={attacker} onChange={pickAttacker} rows={running} />
+        <DriverSelect id="undercut-defender" label="CAR TO PASS" value={defender} onChange={setDefender} rows={running} />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <label style={{ fontFamily: 'Orbitron, monospace', fontSize: '0.55rem', letterSpacing: '0.1em', color: '#555' }}>ATTACKER</label>
-          <select
-            value={attacker}
-            onChange={(e) => setAttacker(e.target.value)}
-            style={{ background: '#1A1A1A', border: '1px solid #333', color: '#fff', padding: '6px 10px', borderRadius: 4, fontFamily: 'Orbitron, monospace', fontSize: '0.65rem' }}
-          >
-            <option value="">Select driver</option>
-            {drivers.map((d) => <option key={d.number} value={d.number}>{d.code}</option>)}
-          </select>
+          <label htmlFor="undercut-response" style={LABEL}>RIVAL ANSWERS AFTER</label>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <input
+              id="undercut-response" type="range" min={1} max={model.max_response_laps} value={response}
+              onChange={(e) => setResponse(Number(e.target.value))} style={{ accentColor: '#E10600', width: 120 }}
+            />
+            <span style={{ fontFamily: 'Orbitron, monospace', fontSize: '0.7rem', color: '#ccc' }}>
+              {response} lap{response > 1 ? 's' : ''}
+            </span>
+          </div>
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <label style={{ fontFamily: 'Orbitron, monospace', fontSize: '0.55rem', letterSpacing: '0.1em', color: '#555' }}>DEFENDER</label>
-          <select
-            value={defender}
-            onChange={(e) => setDefender(e.target.value)}
-            style={{ background: '#1A1A1A', border: '1px solid #333', color: '#fff', padding: '6px 10px', borderRadius: 4, fontFamily: 'Orbitron, monospace', fontSize: '0.65rem' }}
-          >
-            <option value="">Select driver</option>
-            {drivers.map((d) => <option key={d.number} value={d.number}>{d.code}</option>)}
-          </select>
-        </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <label style={{ fontFamily: 'Orbitron, monospace', fontSize: '0.55rem', letterSpacing: '0.1em', color: '#555' }}>PIT OFFSET (LAPS)</label>
-          <input
-            type="range" min={-3} max={3} step={1} value={offset}
-            onChange={(e) => setOffset(Number(e.target.value))}
-            style={{ accentColor: '#E10600', width: 120 }}
-          />
-          <span style={{ fontFamily: 'Orbitron, monospace', fontSize: '0.7rem', textAlign: 'center', color: '#808080' }}>
-            {offset > 0 ? `+${offset}` : offset} laps
-          </span>
-        </div>
-        <button
-          className="btn btn-primary"
-          onClick={() => onSimulate?.({ attacker, defender, offset })}
-          disabled={!attacker || !defender}
-          style={{ alignSelf: 'flex-end' }}
-          id="undercut-simulate-btn"
-        >
-          Simulate
-        </button>
       </div>
 
-      {/* Probability gauge */}
-      {result && (
-        <div style={{ display: 'flex', gap: 24, alignItems: 'center', flexWrap: 'wrap' }}>
-          {/* Mini gauge */}
-          <div style={{ position: 'relative', width: 140, height: 90 }}>
-            <svg viewBox="0 0 140 90" style={{ width: '100%', height: '100%' }}>
-              <path d="M 15 80 A 55 55 0 0 1 125 80" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="10" strokeLinecap="round" />
-              <path d="M 15 80 A 55 55 0 0 1 125 80" fill="none" stroke={color} strokeWidth="10" strokeLinecap="round"
-                strokeDasharray={`${prob * 173} 173`}
-                style={{ transition: 'stroke-dasharray 0.3s ease, stroke 0.3s ease', filter: `drop-shadow(0 0 4px ${color}80)` }}
-              />
-              <circle cx="70" cy="80" r="5" fill="#1A1A1A" stroke="rgba(255,255,255,0.1)" strokeWidth="1" />
-              {/* Needle */}
-              <line
-                x1="70" y1="80"
-                x2={70 + 48 * Math.sin((ang * Math.PI) / 180)}
-                y2={80 - 48 * Math.cos((ang * Math.PI) / 180)}
-                stroke={color} strokeWidth="2" strokeLinecap="round"
-                style={{ transition: 'all 300ms cubic-bezier(0.34,1.56,0.64,1)' }}
-              />
-            </svg>
-            <div style={{ position: 'absolute', bottom: -4, left: '50%', transform: 'translateX(-50%)', fontFamily: 'Orbitron, monospace', fontSize: '1.1rem', fontWeight: 700, color, transition: 'color 0.3s ease' }}>
-              {Math.round(prob * 100)}%
+      {!result && <div style={{ fontFamily: 'Titillium Web', fontSize: '0.8rem', color: '#777' }}>Pick the driver who pits first. The car ahead is chosen for you.</div>}
+      {result?.error && <div style={{ fontFamily: 'Titillium Web', fontSize: '0.8rem', color: '#F59E0B' }}>{result.error}</div>}
+      {result && !result.error && (
+        <div style={{ display: 'flex', gap: 24, alignItems: 'center', flexWrap: 'wrap' }} data-testid="undercut-result">
+          <div style={{ minWidth: 110 }}>
+            <div style={{ fontFamily: 'Orbitron, monospace', fontSize: '2rem', fontWeight: 800, color }}>{Math.round(result.chance * 100)}%</div>
+            <div style={{ height: 4, background: 'rgba(255,255,255,0.08)', borderRadius: 2 }}>
+              <div style={{ width: `${result.chance * 100}%`, height: '100%', background: color, borderRadius: 2, transition: 'width 0.3s ease' }} />
             </div>
           </div>
-
-          {/* Details */}
-          <div style={{ flex: 1 }}>
-            <div style={{ fontFamily: 'Orbitron, monospace', fontSize: '0.8rem', fontWeight: 700, color, marginBottom: 4 }}>
-              {result.recommended_action?.replace('_', ' ').toUpperCase()}
-            </div>
-            <div style={{ fontFamily: 'Titillium Web, sans-serif', fontSize: '0.75rem', color: '#808080', lineHeight: 1.5 }}>
-              {result.reasoning}
-            </div>
-            <div style={{ fontFamily: 'Orbitron, monospace', fontSize: '0.65rem', color: '#555', marginTop: 6 }}>
-              Time delta after pit: {result.time_delta_after_pit > 0 ? '+' : ''}{result.time_delta_after_pit?.toFixed(2)}s
+          <div style={{ flex: 1, minWidth: 220 }}>
+            <div style={{ fontFamily: 'Orbitron, monospace', fontSize: '0.8rem', fontWeight: 700, color, marginBottom: 4 }}>{text}</div>
+            <div style={{ fontFamily: 'Titillium Web, sans-serif', fontSize: '0.8rem', color: '#aaa', lineHeight: 1.5 }}>
+              {a.driver_code} is {result.gap.toFixed(1)}s behind, on {result.attackerAge}-lap tyres against {result.defenderAge}-lap tyres.
+              Once both have stopped, expect {a.driver_code} to be {Math.abs(result.margin).toFixed(1)}s {result.margin > 0 ? 'ahead' : 'behind'}.
             </div>
           </div>
         </div>
       )}
+
+      <div style={{ fontFamily: 'Titillium Web', fontSize: '0.7rem', color: '#666' }}>
+        Learned from {model.test.trained_on} real undercut attempts. It called {Math.round(model.test.accuracy * 100)}% of
+        {' '}{model.test.attempts} attempts in {model.test.season} correctly. Assumes clean stops and no safety car.
+      </div>
     </div>
   );
 }

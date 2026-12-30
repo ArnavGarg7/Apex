@@ -29,6 +29,14 @@ export const TEAM_COLORS = {
   'Sauber':          '#52E252',
   'Haas':            '#B6BABD',
   'Haas F1 Team':    '#B6BABD',
+  'Audi':            '#BB0A30',
+  'Cadillac':        '#C0A062',
+  'AlphaTauri':      '#5E8FAA',
+  'Alfa Romeo':      '#C92D4B',
+  'Racing Point':    '#F596C8',
+  'Renault':         '#FFF500',
+  'Toro Rosso':      '#469BFF',
+  'Force India':     '#F596C8',
 };
 
 export const DRIVER_NUMBERS = {
@@ -55,7 +63,8 @@ export const DRIVER_NUMBERS = {
 };
 
 export function getTeamColor(teamName) {
-  return TEAM_COLORS[teamName] || '#555555';
+  // Some sources add a suffix: "RB F1 Team", "Alpine F1 Team"
+  return TEAM_COLORS[teamName] || TEAM_COLORS[teamName?.replace(/ F1 Team$/, '')] || '#555555';
 }
 
 export function getCompoundColor(compound) {

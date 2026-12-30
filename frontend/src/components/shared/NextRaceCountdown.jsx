@@ -1,7 +1,7 @@
 // src/components/shared/NextRaceCountdown.jsx
 // Premium "Next Race" countdown widget shown on Live page when no session is active.
 import { useState, useEffect } from 'react';
-import { useRaceData } from '@/hooks/useRaceData';
+import { useSeason } from '@/hooks/useSeason';
 
 function pad(n) { return String(n).padStart(2, '0'); }
 
@@ -32,23 +32,14 @@ function useCountdown(targetDate) {
 }
 
 export default function NextRaceCountdown() {
-  const currentYear = new Date().getFullYear();
-  const { data: events, refetch } = useRaceData(`/api/calendar/${currentYear}`);
-
-  useEffect(() => { refetch(); }, []);
-
-  const now = new Date();
-  const nextRace = (events || []).find(e => {
-    const d = e.session5_date || e.session5;
-    return d && new Date(d) > now;
-  });
-
-  const countdown = useCountdown(nextRace?.session5_date || nextRace?.session5);
+  const { season, loading } = useSeason();
+  const nextRace  = season?.next_race;
+  const countdown = useCountdown(nextRace?.session5_date);
 
   if (!nextRace) return (
     <div style={{ textAlign: 'center', padding: '60px 24px' }}>
       <div style={{ fontFamily: 'Orbitron, monospace', fontSize: '0.7rem', color: '#444', letterSpacing: '0.2em' }}>
-        NO UPCOMING RACES FOUND
+        {loading ? 'LOADING NEXT RACE...' : 'NO UPCOMING RACES FOUND'}
       </div>
     </div>
   );
@@ -75,6 +66,10 @@ export default function NextRaceCountdown() {
         </div>
         <div style={{ fontFamily: 'Titillium Web, sans-serif', fontSize: '0.85rem', color: '#666', marginTop: 4 }}>
           {nextRace.location}, {nextRace.country}
+          {' · '}
+          {new Date(nextRace.session5_date).toLocaleString('en-GB', {
+            day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short',
+          })}
         </div>
       </div>
 

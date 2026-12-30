@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef } from 'react';
 import PageTransition from '@/components/animations/PageTransition';
 import { useRaceData } from '@/hooks/useRaceData';
+import { latestResultsYear, seasonOptions } from '@/hooks/useSeason';
 import { getTeamColor } from '@/utils/f1Colors';
 import * as d3 from 'd3';
 
@@ -139,7 +140,7 @@ function TeamCard({ team, mode }) {
 
 // ── Main Page ─────────────────────────────────────────────────────────────────
 export default function Teammates() {
-  const [year, setYear]   = useState(2025);
+  const [year, setYear]   = useState(latestResultsYear);
   const [mode, setMode]   = useState('quali');
   const currentYear = new Date().getFullYear();
 
@@ -169,7 +170,7 @@ export default function Teammates() {
             className="apex-select"
             style={{ width: 'auto', minWidth: 90 }}
           >
-            {Array.from({ length: 9 }, (_, i) => currentYear - i + 1).map(y => (
+            {seasonOptions(currentYear).map(y => (
               <option key={y} value={y}>{y}</option>
             ))}
           </select>
@@ -212,7 +213,7 @@ export default function Teammates() {
       ) : teams.length === 0 ? (
         <div className="panel" style={{ textAlign: 'center', padding: '60px 24px' }}>
           <div style={{ fontFamily: 'Orbitron, monospace', fontSize: '0.65rem', color: '#333', letterSpacing: '0.15em' }}>
-            NO DATA FOR {year} — TRY 2018–2025
+            NO DATA FOR {year} — TRY AN EARLIER SEASON
           </div>
         </div>
       ) : (

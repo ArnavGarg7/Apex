@@ -6,6 +6,7 @@ import TimingTable from '@/components/live/TimingTable';
 import SectorHeatmap from '@/components/live/SectorHeatmap';
 import LiveLapChartWrapper from '@/components/live/LiveLapChartWrapper';
 import DataDelayBadge from '@/components/shared/DataDelayBadge';
+import ReplayPromo from '@/components/replay/ReplayPromo';
 import NextRaceCountdown from '@/components/shared/NextRaceCountdown';
 
 export default function LiveTiming() {
@@ -64,6 +65,8 @@ export default function LiveTiming() {
               </div>
             </div>
           </div>
+
+          <ReplayPromo />
 
           {/* Countdown to next race */}
           <div className="panel" style={{ borderTop: '2px solid #E10600' }}>

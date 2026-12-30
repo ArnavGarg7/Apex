@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useRaceData } from '@/hooks/useRaceData';
+import { latestResultsYear, seasonOptions } from '@/hooks/useSeason';
 
-const YEARS = [2025, 2024, 2023, 2022, 2021];
+const YEARS = seasonOptions(undefined, 2023);
 
 export default function TyreDegTool() {
-  const [year, setYear] = useState(2025);
+  const [year, setYear] = useState(latestResultsYear);
   const [round, setRound] = useState(1);
 
   const handleYearChange = (newYear) => {

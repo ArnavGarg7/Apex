@@ -2,10 +2,11 @@
 import { useState } from 'react';
 import PageTransition from '@/components/animations/PageTransition';
 import { useRaceData } from '@/hooks/useRaceData';
+import { latestResultsYear, seasonOptions } from '@/hooks/useSeason';
 import { getTeamColor } from '@/utils/f1Colors';
 
 export default function Championship() {
-  const [year, setYear] = useState(2024);
+  const [year, setYear] = useState(latestResultsYear);
   const [remaining, setRemaining] = useState(5); // Default to simulating 5 out remaining
   
   const { data: calendar } = useRaceData(`/api/calendar/${year}`, { immediate: true, deps: [year] });
@@ -30,7 +31,7 @@ export default function Championship() {
         <div className="field">
           <label className="label">SEASON</label>
           <select value={year} onChange={e => { setYear(Number(e.target.value)); }} className="apex-select" style={{ width: 120 }}>
-            {[2026,2025,2024,2023,2022,2021].map(y => <option key={y} value={y}>{y}</option>)}
+            {seasonOptions(undefined, 2021).map(y => <option key={y} value={y}>{y}</option>)}
           </select>
         </div>
 

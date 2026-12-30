@@ -79,7 +79,7 @@ async def get_analyzed_race_control(session_key: int) -> list:
         )
         
         response = client.models.generate_content(
-            model='gemini-2.0-flash',
+            model=settings.GEMINI_MODEL,
             contents=prompt,
         )
         

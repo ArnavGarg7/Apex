@@ -38,7 +38,6 @@ export default function TimingTable({ data = [] }) {
             <th>TYRE</th>
             <th>AGE</th>
             <th>PITS</th>
-            <th style={{ width: 40 }}>DRS</th>
           </tr>
         </thead>
         <tbody>
@@ -53,6 +52,7 @@ export default function TimingTable({ data = [] }) {
                   transition={{ type: 'spring', stiffness: 200, damping: 25 }}
                   style={{
                     background: isFastest ? 'rgba(155, 89, 182, 0.08)' : undefined,
+                    opacity: entry.out ? 0.4 : 1,
                   }}
                 >
                   {/* Position */}
@@ -112,22 +112,6 @@ export default function TimingTable({ data = [] }) {
                   {/* Pit stops */}
                   <td style={{ color: '#808080', fontSize: '0.8rem' }}>
                     {entry.pit_stops ?? 0}
-                  </td>
-
-                  {/* DRS */}
-                  <td>
-                    <span style={{
-                      fontFamily: 'Orbitron, monospace',
-                      fontSize: '0.55rem',
-                      fontWeight: 700,
-                      color: entry.drs_open ? '#39B54A' : '#333',
-                      background: entry.drs_open ? 'rgba(57,181,74,0.1)' : 'transparent',
-                      padding: '2px 4px',
-                      borderRadius: 3,
-                      border: `1px solid ${entry.drs_open ? 'rgba(57,181,74,0.3)' : '#222'}`,
-                    }}>
-                      DRS
-                    </span>
                   </td>
                 </motion.tr>
               );

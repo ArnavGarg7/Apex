@@ -5,6 +5,7 @@ import { Link, useLocation } from 'react-router-dom';
 const LINKS = [
   { to: '/dashboard',    icon: '◼', label: 'Dashboard'    },
   { to: '/live',         icon: '◉', label: 'Live Timing'  },
+  { to: '/replay',       icon: '▶', label: 'Race Replay'  },
   { to: '/strategy',     icon: '◈', label: 'Strategy'     },
   { to: '/h2h',          icon: '⇄', label: 'Compare'      },
   { to: '/standings',    icon: '▲', label: 'Standings'     },

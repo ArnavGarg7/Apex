@@ -13,9 +13,10 @@ const API_BASE = 'https://apex-backend-uqtw7bvyla-uc.a.run.app';
  * 
  * Options:
  *   immediate: boolean  — auto-fetch on mount (and when idToken becomes available)
+ *   shouldCache: fn    — return false for a response that must not be cached
  *   deps: any[]         — extra dependencies that trigger a re-fetch when changed
  */
-export function useRaceData(endpoint, { immediate = false, deps = [], cacheKey = null, cacheTTL = 86400000 } = {}) {
+export function useRaceData(endpoint, { immediate = false, deps = [], cacheKey = null, cacheTTL = 86400000, shouldCache = () => true } = {}) {
   const idToken  = useUserStore((s) => s.idToken);
   const [data,    setData]    = useState(null);
   const [loading, setLoading] = useState(false);
@@ -73,7 +74,7 @@ export function useRaceData(endpoint, { immediate = false, deps = [], cacheKey =
       
       // Save to cache if requested (and not fallback data)
       const isFallback = json?.articles?.some(a => a.title?.includes("Hamilton's Ferrari"));
-      if (cacheKey && !isFallback) {
+      if (cacheKey && !isFallback && shouldCache(json)) {
         localStorage.setItem(cacheKey, JSON.stringify({
           timestamp: Date.now(),
           data: json

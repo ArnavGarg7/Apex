@@ -81,17 +81,25 @@ def get_session_results(year: int, round: int) -> list:
 
 # ─── Standings ───────────────────────────────────────────────────────────────
 
-_STANDINGS_CACHE = {}
+_STANDINGS_CACHE = {}      # (year, after_round) -> (fetched_at, standings)
+_STANDINGS_TTL = 30 * 60   # so a running season picks up new results
 
-def get_standings(year: int) -> dict:
-    """Driver & Constructor standings from Ergast mirror (Jolpica)."""
-    if year in _STANDINGS_CACHE:
-        return _STANDINGS_CACHE[year]
+def get_standings(year: int, after_round: int = None) -> dict:
+    """
+    Driver & Constructor standings from Ergast mirror (Jolpica).
+    Latest standings by default, or as they stood after `after_round`.
+    """
+    import time
+    cache_key = (year, after_round)
+    cached = _STANDINGS_CACHE.get(cache_key)
+    if cached and time.time() - cached[0] < _STANDINGS_TTL:
+        return cached[1]
 
     try:
         import requests
-        drivers_url = f"https://api.jolpi.ca/ergast/f1/{year}/driverStandings.json"
-        cons_url = f"https://api.jolpi.ca/ergast/f1/{year}/constructorStandings.json"
+        scope = f"{year}/{after_round}" if after_round else str(year)
+        drivers_url = f"https://api.jolpi.ca/ergast/f1/{scope}/driverStandings.json"
+        cons_url = f"https://api.jolpi.ca/ergast/f1/{scope}/constructorStandings.json"
 
         d_res = requests.get(drivers_url, timeout=10).json()
         c_res = requests.get(cons_url, timeout=10).json()
@@ -135,7 +143,7 @@ def get_standings(year: int) -> dict:
 
         result = {'drivers': drivers, 'constructors': constructors}
         if drivers:
-            _STANDINGS_CACHE[year] = result
+            _STANDINGS_CACHE[cache_key] = (time.time(), result)
         return result
 
     except Exception as e:
@@ -153,13 +161,17 @@ def get_calendar(year: int) -> list:
             round_num = _safe_val(row.get('RoundNumber'))
             if not round_num or round_num == 0:
                 continue  # Skip pre-season testing entries
+            # Emit explicit UTC ("Z"); without it browsers read the time as local
+            race_start = row.get('Session5DateUtc')
+            if pd.isna(race_start):
+                race_start = row.get('EventDate')
             events.append({
-                'round_number':  round_num,
+                'round_number':  int(round_num),
                 'event_name':    row.get('EventName'),
                 'country':       row.get('Country'),
                 'location':      row.get('Location'),
                 'event_format':  row.get('EventFormat'),
-                'session5_date': str(row.get('Session5DateUtc', '')) if row.get('Session5DateUtc') is not None else None,
+                'session5_date': pd.Timestamp(race_start).strftime('%Y-%m-%dT%H:%M:%SZ') if pd.notna(race_start) else None,
             })
         return events
     except Exception as e:
@@ -198,6 +210,7 @@ def get_current_event_info(year: int) -> dict:
                             'circuit_short_name': str(event.get('Location', '')),
                             'session_name':       session_name,
                             'round_number':       int(round_num),
+                            'is_running':         True,
                         }
                 except Exception:
                     continue
@@ -348,7 +361,7 @@ def get_telemetry_comparison(year: int, round_num: int, driver1: str, driver2: s
         result = {}
         for code in [driver1, driver2]:
             try:
-                laps = session.laps.pick_driver(code)
+                laps = session.laps.pick_drivers(code)
                 if laps.empty:
                     result[code] = {'telemetry': [], 'lap_time': None}
                     continue
@@ -393,7 +406,7 @@ def get_race_pace_comparison(year: int, round_num: int, driver1: str, driver2: s
         result = {}
         for code in [driver1, driver2]:
             try:
-                laps = session.laps.pick_driver(code)
+                laps = session.laps.pick_drivers(code)
                 if laps.empty:
                     result[code] = []
                     continue
@@ -802,6 +815,72 @@ def get_circuit_heatmap(circuit_id: str, year: int = 2024) -> list:
     return get_circuit_topology_by_id(circuit_id)
 
 
+def summarise_degradation(laps, source: str) -> dict:
+    """
+    Tyre degradation per compound from long-run laps. Needs the columns Driver,
+    LapNumber, LapTime_s, Compound, TyreLife and Stint.
+    """
+    deg_data = {}
+    for compound in ['SOFT', 'MEDIUM', 'HARD']:
+        comp_laps = laps[laps['Compound'] == compound].dropna(subset=['LapTime_s', 'TyreLife'])
+        if len(comp_laps) < 3:
+            continue
+        
+        deg_rates = []
+        for driver in comp_laps['Driver'].unique():
+            dr_laps = comp_laps[comp_laps['Driver'] == driver]
+            for stint in dr_laps['Stint'].unique():
+                dr_stint = dr_laps[dr_laps['Stint'] == stint].sort_values('LapNumber')
+                if len(dr_stint) < 3:
+                    continue
+                x = dr_stint['TyreLife'].values.astype(float)
+                y = dr_stint['LapTime_s'].values.astype(float)
+                # Require at least some tyre age variation to get a meaningful slope
+                if len(set(x)) < 2:
+                    continue
+                try:
+                    slope, _ = np.polyfit(x, y, 1)
+                    # Filter: only keep physically realistic degradation (not negative, not crazy high)
+                    if np.isfinite(slope) and 0 < slope < 0.5:
+                        deg_rates.append((slope, driver, len(dr_stint)))
+                except Exception:
+                    continue
+        
+        if not deg_rates:
+            continue
+        
+        # IQR-based outlier rejection to remove anomalous stints
+        slopes = np.array([d[0] for d in deg_rates])
+        if len(slopes) >= 4:
+            q1, q3 = np.percentile(slopes, 25), np.percentile(slopes, 75)
+            iqr = q3 - q1
+            valid = [(s, d, l) for (s, d, l) in deg_rates if q1 - 1.5 * iqr <= s <= q3 + 1.5 * iqr]
+            if valid:
+                deg_rates = valid
+        
+        all_slopes = [d[0] for d in deg_rates]
+        avg_deg = float(np.mean(all_slopes))
+        best_driver = sorted(deg_rates, key=lambda x: x[0])[0][1]
+        total_laps = sum(d[2] for d in deg_rates)
+        
+        deg_data[compound] = {
+            'val': round(avg_deg, 3),
+            'best_driver': best_driver,
+            'laps_analyzed': total_laps
+        }
+            
+    # Strategy prediction based on median degradation levels
+    soft_deg = deg_data.get('SOFT', {}).get('val', 0)
+    med_deg = deg_data.get('MEDIUM', {}).get('val', 0)
+    strategy = "2-Stop" if soft_deg > 0.12 or med_deg > 0.08 else "1-Stop"
+        
+    return {
+        'degradation_s_per_lap': deg_data,
+        'predicted_strategy': strategy,
+        'note': f'FP2 long-run ML regression via {source} ({sum(d["laps_analyzed"] for d in deg_data.values())} total laps).'
+    }
+
+
 def get_fp2_degradation(year: int, round_num: int) -> dict:
     """Analyze FP2 long runs to compute tyre deg rate. Robust for 2021-2025."""
     try:
@@ -815,66 +894,7 @@ def get_fp2_degradation(year: int, round_num: int) -> dict:
         laps = laps.copy()
         laps['LapTime_s'] = laps['LapTime'].dt.total_seconds()
         laps['TyreLife'] = pd.to_numeric(laps['TyreLife'], errors='coerce')
-        
-        deg_data = {}
-        for compound in ['SOFT', 'MEDIUM', 'HARD']:
-            comp_laps = laps[laps['Compound'] == compound].dropna(subset=['LapTime_s', 'TyreLife'])
-            if len(comp_laps) < 3:
-                continue
-            
-            deg_rates = []
-            for driver in comp_laps['Driver'].unique():
-                dr_laps = comp_laps[comp_laps['Driver'] == driver]
-                for stint in dr_laps['Stint'].unique():
-                    dr_stint = dr_laps[dr_laps['Stint'] == stint].sort_values('LapNumber')
-                    if len(dr_stint) < 3:
-                        continue
-                    x = dr_stint['TyreLife'].values.astype(float)
-                    y = dr_stint['LapTime_s'].values.astype(float)
-                    # Require at least some tyre age variation to get a meaningful slope
-                    if len(set(x)) < 2:
-                        continue
-                    try:
-                        slope, _ = np.polyfit(x, y, 1)
-                        # Filter: only keep physically realistic degradation (not negative, not crazy high)
-                        if np.isfinite(slope) and 0 < slope < 0.5:
-                            deg_rates.append((slope, driver, len(dr_stint)))
-                    except Exception:
-                        continue
-            
-            if not deg_rates:
-                continue
-            
-            # IQR-based outlier rejection to remove anomalous stints
-            slopes = np.array([d[0] for d in deg_rates])
-            if len(slopes) >= 4:
-                q1, q3 = np.percentile(slopes, 25), np.percentile(slopes, 75)
-                iqr = q3 - q1
-                valid = [(s, d, l) for (s, d, l) in deg_rates if q1 - 1.5 * iqr <= s <= q3 + 1.5 * iqr]
-                if valid:
-                    deg_rates = valid
-            
-            all_slopes = [d[0] for d in deg_rates]
-            avg_deg = float(np.mean(all_slopes))
-            best_driver = sorted(deg_rates, key=lambda x: x[0])[0][1]
-            total_laps = sum(d[2] for d in deg_rates)
-            
-            deg_data[compound] = {
-                'val': round(avg_deg, 3),
-                'best_driver': best_driver,
-                'laps_analyzed': total_laps
-            }
-                
-        # Strategy prediction based on median degradation levels
-        soft_deg = deg_data.get('SOFT', {}).get('val', 0)
-        med_deg = deg_data.get('MEDIUM', {}).get('val', 0)
-        strategy = "2-Stop" if soft_deg > 0.12 or med_deg > 0.08 else "1-Stop"
-            
-        return {
-            'degradation_s_per_lap': deg_data,
-            'predicted_strategy': strategy,
-            'note': f'FP2 long-run ML regression via FastF1 ({sum(d["laps_analyzed"] for d in deg_data.values())} total laps).'
-        }
+        return summarise_degradation(laps, 'FastF1')
     except Exception as e:
         logger.error(f"FP2 Deg error ({year} R{round_num}): {e}")
         return {'degradation_s_per_lap': {}, 'predicted_strategy': 'Unknown', 'note': 'Data unavailable for this session.'}

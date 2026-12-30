@@ -14,6 +14,7 @@ import RadioSentiment from '@/pages/RadioSentiment';
 import Encyclopedia from '@/pages/Encyclopedia';
 import Championship from '@/pages/Championship';
 import Teammates    from '@/pages/Teammates';
+import Replay       from '@/pages/Replay';
 import Auth         from '@/pages/Auth';
 import PageShell    from '@/components/layout/PageShell';
 
@@ -35,6 +36,8 @@ function ProtectedRoute({ children }) {
 const router = createBrowserRouter([
   { path: '/',         element: <Splash /> },
   { path: '/auth',     element: <Auth /> },
+  // Public, so anyone can try the app without an account
+  { element: <PageShell />, children: [{ path: '/replay', element: <Replay /> }] },
   {
     element: (
       <ProtectedRoute>

@@ -18,11 +18,15 @@ class Settings(BaseSettings):
     FF1_CACHE_PATH: str = './data/ff1_cache'
 
     # App
-    APP_ENV: str = 'development'
+    # 'development' accepts placeholder sign-ins, so it must be opted into via .env
+    APP_ENV: str = 'production'
     CORS_ORIGINS: str = 'http://localhost:5173'
 
     # Gemini
     GEMINI_API_KEY: str = ''
+    # Google retires models regularly (gemini-2.0-flash was shut down 1 Jun 2026).
+    # Override with the GEMINI_MODEL env var instead of editing code.
+    GEMINI_MODEL: str = 'gemini-3.6-flash'
 
     # ── Live Collector Relay ─────────────────────────────────────────────
     # When True, the backend does NOT connect to the F1 SignalR stream itself

@@ -29,6 +29,13 @@ apex.local.ps1
 !package.json
 !tsconfig.json
 !backend/services/circuit_metadata.json
+!ml/models/metrics.json
+!frontend/src/data/
+!frontend/src/data/*.json
+!frontend/package-lock.json
+!firebase.json
+!frontend/public/data/
+!frontend/public/data/**/*.json
 
 # IDE
 .vscode/

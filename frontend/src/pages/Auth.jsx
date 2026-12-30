@@ -1,6 +1,6 @@
 // src/pages/Auth.jsx
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { signInWithGoogle } from '@/firebase';
 
 export default function Auth() {
@@ -62,8 +62,7 @@ export default function Auth() {
           fontSize: '0.85rem',
           marginBottom: 24,
         }}>
-          Access is restricted to authorized users.
-          <br />Sign in to continue.
+          Sign in with Google to open the dashboard.
         </div>
 
         {/* Google Sign In */}
@@ -108,7 +107,11 @@ export default function Auth() {
           </div>
         )}
 
-        <div style={{ fontFamily: 'Titillium Web, sans-serif', color: '#333', fontSize: '0.6rem', marginTop: 24 }}>
+        <Link to="/replay" id="auth-replay-link" style={{ display: 'block', marginTop: 18, color: '#ccc', fontFamily: 'Titillium Web, sans-serif', fontSize: '0.85rem' }}>
+          Try Race Replay without signing in
+        </Link>
+
+        <div style={{ fontFamily: 'Titillium Web, sans-serif', color: '#666', fontSize: '0.6rem', marginTop: 24 }}>
           APEX F1 Intelligence · Live data delayed ~30 seconds
         </div>
       </div>

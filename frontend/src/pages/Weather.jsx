@@ -30,6 +30,9 @@ const CIRCUITS = [
   { id: 'vegas',        name: 'Las Vegas'    },
   { id: 'qatar',        name: 'Qatar'        },
   { id: 'abu_dhabi',    name: 'Abu Dhabi'    },
+  { id: 'madrid',       name: 'Madrid'       },
+  { id: 'portimao',     name: 'Portimão'     },
+  { id: 'istanbul',     name: 'Istanbul'     },
 ];
 
 export default function Weather() {

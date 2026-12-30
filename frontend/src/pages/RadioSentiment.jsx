@@ -14,11 +14,11 @@ export default function RadioSentiment() {
   const [error, setError] = useState(null);
 
   const fetchSentiment = async () => {
-    if (!sessionKey || !token) return;
+    if (!token) return;
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`${API_BASE}/api/radio/sentiment?session_key=${sessionKey}`, {
+      const res = await fetch(`${API_BASE}/api/radio/sentiment${sessionKey ? `?session_key=${sessionKey}` : ''}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (!res.ok) throw new Error('Failed to fetch and analyze radio sentiment');
@@ -33,7 +33,8 @@ export default function RadioSentiment() {
 
   // Re-fetch whenever sessionKey arrives (from global poller) or live state changes
   useEffect(() => {
-    if (!sessionKey || !token) return;
+    if (!token) return;
+    // With no active session the backend returns the most recent one
     fetchSentiment();
 
     // Poll every 30s during a live session
@@ -59,7 +60,7 @@ export default function RadioSentiment() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 24, flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: '1.2rem', marginBottom: 4 }}>Radio & Race Control Hub</h1>
-          <p style={{ color: '#555', fontSize: '0.8rem' }}>AI-categorized live sentiment tracking.</p>
+          <p style={{ color: '#555', fontSize: '0.8rem' }}>{isLive ? 'AI-categorized live sentiment tracking.' : 'Race control messages from the latest session, AI-categorized.'}</p>
         </div>
         
         <button

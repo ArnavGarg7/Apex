@@ -32,6 +32,9 @@ CIRCUIT_COORDS = {
     'vegas':        (36.1147, -115.1728),  # Las Vegas Street Circuit
     'qatar':        (25.4900,  51.4542),   # Lusail International Circuit
     'abu_dhabi':    (24.4672,  54.6031),   # Yas Marina Circuit
+    'madrid':       (40.4653,  -3.6156),   # Madring, Madrid
+    'portimao':     (37.2270,  -8.6267),   # Algarve International Circuit
+    'istanbul':     (40.9517,  29.4050),   # Istanbul Park
 }
 
 # Human-readable city/country fallback for display purposes
@@ -60,6 +63,9 @@ CIRCUIT_DISPLAY = {
     'vegas':        ('Las Vegas', 'US'),
     'qatar':        ('Lusail', 'QA'),
     'abu_dhabi':    ('Abu Dhabi', 'AE'),
+    'madrid':       ('Madrid', 'ES'),
+    'portimao':     ('Portimão', 'PT'),
+    'istanbul':     ('Istanbul', 'TR'),
 }
 
 OWM_BASE = 'https://api.openweathermap.org/data/2.5'

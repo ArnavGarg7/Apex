@@ -30,13 +30,17 @@ export function RaceStoryInline({ year, round }) {
   const [story, setStory] = useState(null);
   const [loading, setLoading] = useState(false);
   const [fetched, setFetched] = useState(false);
+  const token = useUserStore((s) => s.idToken);
   const { displayed } = useTypewriter(story?.story, 10, !!story);
 
   const fetchStory = async () => {
     if (fetched || loading) return;
     setLoading(true);
     try {
-      const res = await fetch(`${API_BASE}/api/story/race?year=${year}&round=${round}`);
+      const res = await fetch(`${API_BASE}/api/story/race?year=${year}&round=${round}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       setStory(data);
     } catch (e) {
@@ -109,10 +113,12 @@ export function RaceStoryInline({ year, round }) {
 }
 
 // ── Dashboard card (latest completed race story) ──────────────────────────────
-export default function RaceStory({ year = 2025 }) {
-  const { data, loading, refetch } = useRaceData(`/api/story/latest?year=${year}`, { 
+export default function RaceStory() {
+  const { data, loading } = useRaceData('/api/story/latest', {
     immediate: true,
-    cacheKey: `apex_story_cache_${year}`
+    cacheKey: 'apex_latest_story_v2',
+    cacheTTL: 6 * 60 * 60 * 1000,
+    shouldCache: (d) => Boolean(d?.ai_generated),
   });
   const { displayed, done } = useTypewriter(data?.story, 12, !!data?.story);
 

@@ -28,8 +28,7 @@ signalrcore>=0.9.2   # Used by FastF1 + our custom SignalR service
 # Utilities
 python-dotenv==1.0.1
 aiohttp==3.9.5
-google-genai>=0.3.0
-google-generativeai>=0.4.0
+google-genai==1.2.0   # newest that accepts the httpx and pydantic pins above
 
 # Development
 pytest==8.2.0

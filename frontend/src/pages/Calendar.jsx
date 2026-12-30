@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import PageTransition from '@/components/animations/PageTransition';
 import { useRaceData } from '@/hooks/useRaceData';
+import { useSeason, seasonOptions } from '@/hooks/useSeason';
 import CountdownTimer from '@/components/shared/CountdownTimer';
 import { RaceStoryInline } from '@/components/shared/RaceStory';
 
@@ -21,9 +22,12 @@ function formatDate(dateStr) {
 
 export default function Calendar() {
   const currentYear = new Date().getFullYear();
-  const [year, setYear] = useState(2025);
+  const { season } = useSeason();
+  // Opens on the season with the next race until the user picks another one
+  const [pickedYear, setPickedYear] = useState(null);
+  const year = pickedYear ?? season?.calendar_year ?? currentYear;
   const [expandedRound, setExpandedRound] = useState(null);
-  const { data: events, loading, refetch } = useRaceData(`/api/calendar/${year}`, { immediate: true, deps: [year] });
+  const { data: events, loading } = useRaceData(`/api/calendar/${year}`, { immediate: true, deps: [year] });
 
 
   const now = new Date();
@@ -39,12 +43,12 @@ export default function Calendar() {
         </div>
         <select
           value={year}
-          onChange={(e) => setYear(Number(e.target.value))}
+          onChange={(e) => { setPickedYear(Number(e.target.value)); setExpandedRound(null); }}
           className="apex-select"
           style={{ width: 'auto', minWidth: 100 }}
           id="calendar-year-select"
         >
-          {Array.from({ length: 9 }, (_, i) => currentYear - i + 1).map((y) => (
+          {seasonOptions(currentYear + 1).map((y) => (
             <option key={y} value={y}>{y}</option>
           ))}
         </select>
@@ -60,7 +64,7 @@ export default function Calendar() {
             NO CALENDAR DATA FOR {year}
           </div>
           <div style={{ marginTop: 8, fontSize: '0.75rem', color: '#333' }}>
-            Try selecting a different season (2018–2025)
+            Try selecting a different season
           </div>
         </div>
       ) : (

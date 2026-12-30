@@ -1,26 +1,18 @@
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect } from 'react';
 import PageTransition from '@/components/animations/PageTransition';
 import { useLivePoll } from '@/hooks/useLivePoll';
 import { useRaceData } from '@/hooks/useRaceData';
 import { useSessionStore } from '@/store/sessionStore';
-import { useUserStore } from '@/store/userStore';
-import TyreStintBar from '@/components/strategy/TyreStintBar';
-import PitGauge from '@/components/strategy/PitGauge';
-import ShapWaterfall from '@/components/strategy/ShapWaterfall';
+import StrategyPanel from '@/components/strategy/StrategyPanel';
 import UndercutSim from '@/components/strategy/UndercutSim';
 import TyreDegTool from '@/components/strategy/TyreDegTool';
-import TyreScene from '@/components/three/TyreScene';
-import CompoundBadge from '@/components/shared/CompoundBadge';
+import ReplayPromo from '@/components/replay/ReplayPromo';
 import DataDelayBadge from '@/components/shared/DataDelayBadge';
-
-const API_BASE = 'https://apex-backend-uqtw7bvyla-uc.a.run.app';
 
 export default function Strategy() {
   const { sessionKey, isLive, dataRestricted, timingData, currentSession } = useSessionStore();
-  const token = useUserStore((s) => s.idToken);
   const [selectedDriver, setSelectedDriver] = useState(null);
   const [prediction, setPrediction]         = useState(null);
-  const [undercutResult, setUndercutResult] = useState(null);
 
   const { refetch: fetchPrediction } = useRaceData(
     selectedDriver ? `/api/strategy/predict/${selectedDriver}` : null
@@ -46,22 +38,6 @@ export default function Strategy() {
     15000,
     isLive && !!selectedDriver
   );
-
-  const compound = prediction?.recommended_compound || 'SOFT';
-
-  const handleUndercut = async ({ attacker, defender, offset }) => {
-    if (!sessionKey || !token) return;
-    const res = await fetch(`${API_BASE}/api/simulate/undercut`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`,
-      },
-      body: JSON.stringify({ session_key: sessionKey, attacking_driver: attacker, defending_driver: defender, pit_lap_offset: offset }),
-    });
-    const data = await res.json();
-    setUndercutResult(data);
-  };
 
   return (
     <PageTransition>
@@ -98,10 +74,12 @@ export default function Strategy() {
             </div>
           </div>
 
+          <ReplayPromo />
+
           {/* Feature preview cards */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14 }}>
             {[
-              { icon: '🏁', title: 'Pit Confidence', desc: 'XGBoost model predicts optimal pit window with 94% accuracy' },
+              { icon: '🏁', title: 'Pit Confidence', desc: 'XGBoost model estimates pit probability and the laps left to the next stop' },
               { icon: '📊', title: 'SHAP Analysis', desc: 'Explainable AI breaks down every decision factor in real time' },
               { icon: '⚡', title: 'Undercut Sim', desc: 'Simulate lap-delta impact of undercutting any rival' },
               { icon: '🔴', title: '3D Tyre Viz', desc: 'Live compound recommendation with visual tyre wear model' },
@@ -134,45 +112,10 @@ export default function Strategy() {
 
           {prediction ? (
             <>
-              {/* Hero */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 16 }}>
-                <div className="panel">
-                  <div className="panel-header">Pit Confidence</div>
-                  <PitGauge confidence={prediction.pit_confidence} isPitWindow={prediction.should_pit} />
-                </div>
-                <div className="panel" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: 20 }}>
-                  <Suspense fallback={null}>
-                    <TyreScene compound={compound} />
-                  </Suspense>
-                  <CompoundBadge compound={compound} size="lg" showName />
-                </div>
-              </div>
-
-              {/* Stint history */}
-              <div className="panel">
-                <div className="panel-header">Tyre Stint History</div>
-                <TyreStintBar
-                  stints={prediction.actual_stints?.length ? prediction.actual_stints : [{ compound: 'SOFT', startLap: 1, endLap: 20 }, { compound: 'MEDIUM', startLap: 21, endLap: 45 }]}
-                  totalLaps={prediction.total_laps || 60}
-                  pitLapPrediction={prediction.optimal_pit_lap}
-                  confidence={prediction.pit_confidence}
-                />
-              </div>
-
-              {/* SHAP waterfall */}
-              <div className="panel">
-                <div className="panel-header">AI Decision Factors (SHAP)</div>
-                <ShapWaterfall shapValues={prediction.shap_values || []} />
-              </div>
-
-              {/* Undercut simulator */}
+              <StrategyPanel prediction={prediction} />
               <div className="panel">
                 <div className="panel-header">Undercut Simulator</div>
-                <UndercutSim
-                  result={undercutResult}
-                  onSimulate={handleUndercut}
-                  drivers={timingData.map((d) => ({ number: d.driver_number, code: d.driver_code }))}
-                />
+                <UndercutSim rows={timingData} />
               </div>
             </>
           ) : (

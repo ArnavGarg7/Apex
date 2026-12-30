@@ -1,0 +1,393 @@
+[
+ {
+  "file": "2026-01.json",
+  "season": 2026,
+  "round": 1,
+  "name": "Australian Grand Prix",
+  "date": "2026-03-08",
+  "total_laps": 58,
+  "summary": {
+   "stops": 32,
+   "lap_ok": 9,
+   "tyre_ok": 19,
+   "alarms": 109,
+   "alarms_ok": 18,
+   "look_ahead": 5,
+   "close": 3
+  }
+ },
+ {
+  "file": "2026-02.json",
+  "season": 2026,
+  "round": 2,
+  "name": "Chinese Grand Prix",
+  "date": "2026-03-15",
+  "total_laps": 56,
+  "summary": {
+   "stops": 18,
+   "lap_ok": 5,
+   "tyre_ok": 16,
+   "alarms": 18,
+   "alarms_ok": 7,
+   "look_ahead": 5,
+   "close": 3
+  }
+ },
+ {
+  "file": "2026-03.json",
+  "season": 2026,
+  "round": 3,
+  "name": "Japanese Grand Prix",
+  "date": "2026-03-29",
+  "total_laps": 53,
+  "summary": {
+   "stops": 25,
+   "lap_ok": 15,
+   "tyre_ok": 21,
+   "alarms": 77,
+   "alarms_ok": 49,
+   "look_ahead": 5,
+   "close": 3
+  }
+ },
+ {
+  "file": "2026-04.json",
+  "season": 2026,
+  "round": 4,
+  "name": "Miami Grand Prix",
+  "date": "2026-05-03",
+  "total_laps": 57,
+  "summary": {
+   "stops": 21,
+   "lap_ok": 15,
+   "tyre_ok": 15,
+   "alarms": 96,
+   "alarms_ok": 36,
+   "look_ahead": 5,
+   "close": 3
+  }
+ },
+ {
+  "file": "2026-05.json",
+  "season": 2026,
+  "round": 5,
+  "name": "Canadian Grand Prix",
+  "date": "2026-05-24",
+  "total_laps": 68,
+  "summary": {
+   "stops": 28,
+   "lap_ok": 17,
+   "tyre_ok": 11,
+   "alarms": 175,
+   "alarms_ok": 24,
+   "look_ahead": 5,
+   "close": 3
+  }
+ },
+ {
+  "file": "2026-06.json",
+  "season": 2026,
+  "round": 6,
+  "name": "Monaco Grand Prix",
+  "date": "2026-06-07",
+  "total_laps": 78,
+  "summary": {
+   "stops": 68,
+   "lap_ok": 27,
+   "tyre_ok": 50,
+   "alarms": 7,
+   "alarms_ok": 1,
+   "look_ahead": 5,
+   "close": 3
+  }
+ },
+ {
+  "file": "2026-07.json",
+  "season": 2026,
+  "round": 7,
+  "name": "Barcelona Grand Prix",
+  "date": "2026-06-14",
+  "total_laps": 66,
+  "summary": {
+   "stops": 48,
+   "lap_ok": 17,
+   "tyre_ok": 34,
+   "alarms": 127,
+   "alarms_ok": 78,
+   "look_ahead": 5,
+   "close": 3
+  }
+ },
+ {
+  "file": "2026-08.json",
+  "season": 2026,
+  "round": 8,
+  "name": "Austrian Grand Prix",
+  "date": "2026-06-28",
+  "total_laps": 71,
+  "summary": {
+   "stops": 41,
+   "lap_ok": 24,
+   "tyre_ok": 25,
+   "alarms": 141,
+   "alarms_ok": 73,
+   "look_ahead": 5,
+   "close": 3
+  }
+ },
+ {
+  "file": "2026-09.json",
+  "season": 2026,
+  "round": 9,
+  "name": "British Grand Prix",
+  "date": "2026-07-05",
+  "total_laps": 52,
+  "summary": {
+   "stops": 50,
+   "lap_ok": 36,
+   "tyre_ok": 40,
+   "alarms": 159,
+   "alarms_ok": 51,
+   "look_ahead": 5,
+   "close": 3
+  }
+ },
+ {
+  "file": "2026-10.json",
+  "season": 2026,
+  "round": 10,
+  "name": "Belgian Grand Prix",
+  "date": "2026-07-19",
+  "total_laps": 44,
+  "summary": {
+   "stops": 23,
+   "lap_ok": 21,
+   "tyre_ok": 2,
+   "alarms": 85,
+   "alarms_ok": 40,
+   "look_ahead": 5,
+   "close": 3
+  }
+ },
+ {
+  "file": "2026-11.json",
+  "season": 2026,
+  "round": 11,
+  "name": "Hungarian Grand Prix",
+  "date": "2026-07-26",
+  "total_laps": 70,
+  "summary": {
+   "stops": 44,
+   "lap_ok": 27,
+   "tyre_ok": 26,
+   "alarms": 156,
+   "alarms_ok": 60,
+   "look_ahead": 5,
+   "close": 3
+  }
+ },
+ {
+  "file": "2026-12.json",
+  "season": 2026,
+  "round": 12,
+  "name": "Dutch Grand Prix",
+  "date": "2026-08-23",
+  "total_laps": 72,
+  "summary": {
+   "stops": 64,
+   "lap_ok": 14,
+   "tyre_ok": 23,
+   "alarms": 129,
+   "alarms_ok": 52,
+   "look_ahead": 5,
+   "close": 3
+  }
+ },
+ {
+  "file": "2026-13.json",
+  "season": 2026,
+  "round": 13,
+  "name": "Italian Grand Prix",
+  "date": "2026-09-06",
+  "total_laps": 53,
+  "summary": {
+   "stops": 30,
+   "lap_ok": 4,
+   "tyre_ok": 14,
+   "alarms": 41,
+   "alarms_ok": 2,
+   "look_ahead": 5,
+   "close": 3
+  }
+ },
+ {
+  "file": "2026-14.json",
+  "season": 2026,
+  "round": 14,
+  "name": "Spanish Grand Prix",
+  "date": "2026-09-13",
+  "total_laps": 57,
+  "summary": {
+   "stops": 25,
+   "lap_ok": 10,
+   "tyre_ok": 18,
+   "alarms": 77,
+   "alarms_ok": 13,
+   "look_ahead": 5,
+   "close": 3
+  }
+ },
+ {
+  "file": "2026-15.json",
+  "season": 2026,
+  "round": 15,
+  "name": "Azerbaijan Grand Prix",
+  "date": "2026-09-26",
+  "total_laps": 51,
+  "summary": {
+   "stops": 36,
+   "lap_ok": 29,
+   "tyre_ok": 0,
+   "alarms": 44,
+   "alarms_ok": 8,
+   "look_ahead": 5,
+   "close": 3
+  }
+ },
+ {
+  "file": "2026-16.json",
+  "season": 2026,
+  "round": 16,
+  "name": "Bahrain Grand Prix",
+  "date": "2026-10-04",
+  "total_laps": 55,
+  "summary": {
+   "stops": 42,
+   "lap_ok": 15,
+   "tyre_ok": 17,
+   "alarms": 186,
+   "alarms_ok": 30,
+   "look_ahead": 5,
+   "close": 3
+  }
+ },
+ {
+  "file": "2026-17.json",
+  "season": 2026,
+  "round": 17,
+  "name": "Singapore Grand Prix",
+  "date": "2026-10-11",
+  "total_laps": 62,
+  "summary": {
+   "stops": 22,
+   "lap_ok": 14,
+   "tyre_ok": 6,
+   "alarms": 140,
+   "alarms_ok": 38,
+   "look_ahead": 5,
+   "close": 3
+  }
+ },
+ {
+  "file": "2026-18.json",
+  "season": 2026,
+  "round": 18,
+  "name": "United States Grand Prix",
+  "date": "2026-10-25",
+  "total_laps": 56,
+  "summary": {
+   "stops": 31,
+   "lap_ok": 25,
+   "tyre_ok": 11,
+   "alarms": 129,
+   "alarms_ok": 45,
+   "look_ahead": 5,
+   "close": 3
+  }
+ },
+ {
+  "file": "2026-19.json",
+  "season": 2026,
+  "round": 19,
+  "name": "Mexico City Grand Prix",
+  "date": "2026-10-31",
+  "total_laps": 71,
+  "summary": {
+   "stops": 45,
+   "lap_ok": 23,
+   "tyre_ok": 26,
+   "alarms": 163,
+   "alarms_ok": 53,
+   "look_ahead": 5,
+   "close": 3
+  }
+ },
+ {
+  "file": "2026-20.json",
+  "season": 2026,
+  "round": 20,
+  "name": "São Paulo Grand Prix",
+  "date": "2026-11-08",
+  "total_laps": 71,
+  "summary": {
+   "stops": 58,
+   "lap_ok": 29,
+   "tyre_ok": 16,
+   "alarms": 28,
+   "alarms_ok": 6,
+   "look_ahead": 5,
+   "close": 3
+  }
+ },
+ {
+  "file": "2026-21.json",
+  "season": 2026,
+  "round": 21,
+  "name": "Las Vegas Grand Prix",
+  "date": "2026-11-22",
+  "total_laps": 50,
+  "summary": {
+   "stops": 21,
+   "lap_ok": 18,
+   "tyre_ok": 0,
+   "alarms": 44,
+   "alarms_ok": 6,
+   "look_ahead": 5,
+   "close": 3
+  }
+ },
+ {
+  "file": "2026-22.json",
+  "season": 2026,
+  "round": 22,
+  "name": "Qatar Grand Prix",
+  "date": "2026-11-29",
+  "total_laps": 57,
+  "summary": {
+   "stops": 41,
+   "lap_ok": 21,
+   "tyre_ok": 31,
+   "alarms": 84,
+   "alarms_ok": 38,
+   "look_ahead": 5,
+   "close": 3
+  }
+ },
+ {
+  "file": "2026-23.json",
+  "season": 2026,
+  "round": 23,
+  "name": "Abu Dhabi Grand Prix",
+  "date": "2026-12-06",
+  "total_laps": 58,
+  "summary": {
+   "stops": 35,
+   "lap_ok": 27,
+   "tyre_ok": 1,
+   "alarms": 229,
+   "alarms_ok": 75,
+   "look_ahead": 5,
+   "close": 3
+  }
+ }
+]

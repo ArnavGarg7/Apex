@@ -1,8 +1,9 @@
 // src/pages/Standings.jsx
-// 2026 = dynamic polling (live race season); 2025 and earlier = static fetched once.
+// Current season = refreshed every 5 minutes; earlier seasons = fetched once.
 import { useState, useEffect } from 'react';
 import PageTransition from '@/components/animations/PageTransition';
 import { useRaceData } from '@/hooks/useRaceData';
+import { latestResultsYear, seasonOptions } from '@/hooks/useSeason';
 import DriverTable from '@/components/standings/DriverTable';
 import ConstructorTable from '@/components/standings/ConstructorTable';
 import GapChart from '@/components/standings/GapChart';
@@ -10,7 +11,7 @@ import { useUserStore } from '@/store/userStore';
 
 export default function Standings() {
   const currentYear = new Date().getFullYear();
-  const [year, setYear] = useState(2025);
+  const [year, setYear] = useState(latestResultsYear);
   const [tab, setTab] = useState('drivers');
   const { data, loading, refetch } = useRaceData(`/api/standings/${year}`, { immediate: true, deps: [year] });
 
@@ -45,7 +46,7 @@ export default function Standings() {
             style={{ width: 'auto', minWidth: 90 }}
             id="standings-year-select"
           >
-            {Array.from({ length: 9 }, (_, i) => currentYear - i + 1).map((y) => (
+            {seasonOptions(currentYear).map((y) => (
               <option key={y} value={y}>{y}</option>
             ))}
           </select>
@@ -65,11 +66,11 @@ export default function Standings() {
           <div style={{ fontFamily: 'Orbitron, monospace', fontSize: '0.7rem', letterSpacing: '0.2em', marginBottom: 8 }}>
             NO STANDINGS DATA FOR {year}
           </div>
-          <div style={{ fontSize: '0.75rem', color: '#333' }}>Try 2018–2025 for fully cached data.</div>
+          <div style={{ fontSize: '0.75rem', color: '#333' }}>Standings appear after the first race. Try an earlier season.</div>
         </div>
       ) : (
         <div style={{ display: 'grid', gap: 20 }}>
-          {/* Live update badge for 2026 */}
+          {/* Live update badge for the current season */}
           {year === currentYear && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#39B54A', boxShadow: '0 0 8px #39B54A', animation: 'breathe 2s ease-in-out infinite' }} />

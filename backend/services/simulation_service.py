@@ -4,13 +4,19 @@ Monte Carlo simulation for the F1 Drivers' and Constructors' Championships.
 """
 import random
 from backend.services.fastf1_service import get_standings
+from backend.services.season_service import get_calendar
 
 def simulate_championship(year: int, remaining_races: int = 5, iterations: int = 1000) -> dict:
     """
     Simulates the remainder of the F1 season using Monte Carlo.
     Returns the percentage probability of each driver and constructor winning the championship.
     """
-    standings = get_standings(year)
+    # Start from the standings as they were with `remaining_races` to go. Using the
+    # latest standings would replay races that a finished season already scored.
+    after_round = len(get_calendar(year)) - remaining_races
+    standings = get_standings(year, after_round) if after_round > 0 else {}
+    if not standings.get('drivers'):  # that round has not been run yet
+        standings = get_standings(year)
     drivers = standings.get('drivers', [])
     constructors = standings.get('constructors', [])
 

@@ -3,10 +3,10 @@ import { useRef, useEffect } from 'react';
 import * as d3 from 'd3';
 import { getTeamColor } from '@/utils/f1Colors';
 
-export default function LapChart({ data = {}, width = 600, height = 300 }) {
+export default function LapChart({ data = {}, width = 600, height = 300, animate = true, maxLap: fullDistance = null }) {
   // data: { [driverCode]: { laps: [{ lap, position }], teamName, pitLaps: [] } }
   const svgRef = useRef(null);
-  const margin = { top: 16, right: 24, bottom: 32, left: 32 };
+  const margin = { top: 16, right: 40, bottom: 32, left: 32 };
   const innerW  = width  - margin.left  - margin.right;
   const innerH  = height - margin.top   - margin.bottom;
 
@@ -18,7 +18,7 @@ export default function LapChart({ data = {}, width = 600, height = 300 }) {
     const allLaps = drivers.flatMap(([, d]) => d.laps || []);
     if (!allLaps.length) return;
 
-    const maxLap = d3.max(allLaps, (d) => d.lap) || 1;
+    const maxLap = fullDistance || d3.max(allLaps, (d) => d.lap) || 1;
     const maxPos = d3.max(allLaps, (d) => d.position) || 20;
 
     const x = d3.scaleLinear().domain([1, maxLap]).range([0, innerW]);
@@ -68,14 +68,22 @@ export default function LapChart({ data = {}, width = 600, height = 300 }) {
         .attr('stroke-width', 2)
         .attr('d', line);
 
-      // Draw-in animation via stroke-dasharray trick
+      // Label at the end of each line
+      const end = laps[laps.length - 1];
+      g.append('text')
+        .attr('x', x(end.lap) + 5).attr('y', y(end.position) + 3)
+        .attr('fill', color).attr('font-size', '0.5rem').attr('font-family', 'Orbitron, monospace')
+        .text(code);
+
+      // Draw-in animation via stroke-dasharray trick (off in replays: it redraws every lap)
+      const step = animate ? 1 : 0;
       const totalLength = path.node().getTotalLength();
       path
         .attr('stroke-dasharray', totalLength)
-        .attr('stroke-dashoffset', totalLength)
+        .attr('stroke-dashoffset', animate ? totalLength : 0)
         .transition()
-        .duration(600)
-        .delay(idx * 100)
+        .duration(600 * step)
+        .delay(idx * 100 * step)
         .ease(d3.easeQuadOut)
         .attr('stroke-dashoffset', 0);
 
@@ -89,12 +97,12 @@ export default function LapChart({ data = {}, width = 600, height = 300 }) {
           .attr('stroke', '#0D0D0D')
           .attr('stroke-width', 1.5)
           .transition()
-          .duration(300)
-          .delay(700 + idx * 100)
+          .duration(300 * step)
+          .delay((700 + idx * 100) * step)
           .attr('r', 4);
       });
     });
-  }, [data, width, height]);
+  }, [data, width, height, animate, fullDistance]);
 
   return (
     <div style={{ overflowX: 'auto' }}>

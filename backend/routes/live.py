@@ -10,6 +10,7 @@ Data priority:
 import asyncio
 import json
 import logging
+import time
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -76,8 +77,26 @@ async def ingest_live_data(request: Request):
 
 # ─── Session ─────────────────────────────────────────────────────────────────
 
+# Every open dashboard polls /session every 5 s, but OpenF1's free tier allows only
+# ~30 requests a minute in total, so the upstream answer is shared between users.
+_SESSION_TTL = 30
+_session_cache = {'expires': 0.0, 'data': None}
+_session_lock = asyncio.Lock()
+
+
 @router.get('/session')
 async def get_current_session(user=Depends(require_auth)):
+    """Current session status. The live relay is never cached; OpenF1 is, for 30 s."""
+    if _get_cache().is_populated:
+        return await _load_current_session()
+    async with _session_lock:
+        if time.time() >= _session_cache['expires']:
+            _session_cache['data'] = await _load_current_session()
+            _session_cache['expires'] = time.time() + _SESSION_TTL
+        return _session_cache['data']
+
+
+async def _load_current_session() -> dict:
     """
     Current session status.
     Priority: SignalR cache → OpenF1 REST → FastF1 calendar fallback.
@@ -98,7 +117,7 @@ async def get_current_session(user=Depends(require_auth)):
         # OpenF1 returns a dict with 'detail' when blocking (live race paywall)
         if isinstance(sessions, dict) and 'detail' in sessions:
             # Stream blocked → signal live-restricted, use calendar for metadata
-            return await _restricted_fallback()
+            return await _restricted_fallback(openf1_blocked=True)
 
         if not sessions:
             return {'status': 'Off-Season', 'is_live': False, 'data_delay_seconds': 30}
@@ -133,8 +152,12 @@ async def get_current_session(user=Depends(require_auth)):
         return await _restricted_fallback()
 
 
-async def _restricted_fallback() -> dict:
-    """Use FastF1 schedule when OpenF1 is blocked during a live race."""
+async def _restricted_fallback(openf1_blocked: bool = False) -> dict:
+    """
+    Use FastF1 schedule when OpenF1 is blocked during a live race.
+    A plain OpenF1 error (timeout, outage) only counts as live if the schedule says
+    a session is running now; otherwise the site showed "LIVE RACE" in the off-season.
+    """
     from datetime import datetime, timezone
     from backend.services import fastf1_service as ff1
 
@@ -142,6 +165,11 @@ async def _restricted_fallback() -> dict:
         loop = asyncio.get_event_loop()
         year = datetime.now(timezone.utc).year
         ev = await loop.run_in_executor(None, ff1.get_current_event_info, year)
+        if not openf1_blocked and not ev.get('is_running'):
+            return {
+                'status': 'Off-Season', 'is_live': False,
+                'data_restricted': False, 'data_delay_seconds': 30,
+            }
         return {
             'status':             ev.get('session_name', 'Race'),
             'is_live':            True,
