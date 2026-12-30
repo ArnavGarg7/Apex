@@ -22,9 +22,11 @@ from datetime import date
 import numpy as np
 import pandas as pd
 import xgboost as xgb
+from sklearn.linear_model import LogisticRegression
 
 from ml import evaluate
-from ml.features import COMPOUND_DECODE, FEATURES, ID_COLUMNS, TARGETS
+from ml.features import COMPOUND_DECODE, FEATURES, ID_COLUMNS, TARGETS, TYRE_CONTEXT
+from ml.predict import to_chance
 from ml.split import split_by_race
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s')
@@ -61,6 +63,28 @@ def train_pit(train, val):
     model = xgb.XGBClassifier(n_estimators=500, max_depth=4, eval_metric='aucpr',
                               scale_pos_weight=(y == 0).sum() / max((y == 1).sum(), 1), **_PARAMS)
     return model.fit(X, y, eval_set=[(val[FEATURES['pit']], val[TARGETS['pit']])], verbose=False)
+
+
+WEEKEND = [c for c in TYRE_CONTEXT if c.startswith(('new_', 'pace_'))]
+
+
+def hide_weekend_data(df, share=0.15):
+    """
+    Blank the practice data for some races. It can be missing on the live site, and
+    a model that never saw a gap in training would treat one arbitrarily.
+    """
+    races = np.sort(df['race'].unique())
+    hidden = np.random.default_rng(42).choice(races, size=round(len(races) * share), replace=False)
+    df = df.copy()
+    df.loc[df['race'].isin(hidden), WEEKEND] = np.nan
+    return df
+
+
+def calibrate(raw_scores, y) -> tuple:
+    """(slope, intercept) that turn raw model scores into real chances (Platt scaling)."""
+    raw = np.clip(np.asarray(raw_scores, dtype=float), 1e-6, 1 - 1e-6)
+    fitted = LogisticRegression(C=1e6).fit(np.log(raw / (1 - raw)).reshape(-1, 1), y)
+    return float(fitted.coef_[0][0]), float(fitted.intercept_[0])
 
 
 def train_compound(train, val):
@@ -117,6 +141,10 @@ def readme_section(m: dict) -> str:
         '|---|---|',
         row('**Model**', win['model']['mae_laps']),
         *[row(f"Baseline: {k.replace('_', ' ')}", v['mae_laps']) for k, v in win['baselines'].items()],
+        '',
+        '| When the model says... | ...it really happens | Laps |',
+        '|---|---|---|',
+        *[f"| {g['said']:.1%} | {g['happened']:.1%} | {g['laps']} |" for g in pit['calibration']['groups']],
     ])
 
 
@@ -155,14 +183,18 @@ def main(csv_path: str):
 
     logger.info('Training pit, compound and window models...')
     pit = train_pit(*pair('pit'))
-    compound, classes = train_compound(*pair('compound'))
+    cmp_train, cmp_val = pair('compound')
+    compound, classes = train_compound(hide_weekend_data(cmp_train), cmp_val)
     window = train_window(*pair('window'))
 
     target = TARGETS['pit']
-    threshold = evaluate.best_threshold(val[target], pit.predict_proba(val[FEATURES['pit']])[:, 1])
+    val_raw = pit.predict_proba(val[FEATURES['pit']])[:, 1]
+    scale = calibrate(val_raw, val[target])
+    threshold = evaluate.best_threshold(val[target], to_chance(val_raw, scale))
+    test_chance = to_chance(pit.predict_proba(test[FEATURES['pit']])[:, 1], scale)
 
     # --- Final scores on the untouched test races ---
-    cmp_train, cmp_test = rows_for('compound', train), rows_for('compound', test)
+    cmp_test = rows_for('compound', test)
     win_train, win_test = rows_for('window', train), rows_for('window', test)
     cmp_pred = np.array(classes)[compound.predict_proba(cmp_test[FEATURES['compound']]).argmax(axis=1)]
     test_races = test[['season', 'round', 'race']].drop_duplicates()
@@ -181,8 +213,9 @@ def main(csv_path: str):
         },
         'pit': {
             'threshold': threshold,
-            'model': evaluate.pit_scores(test[target], pit.predict_proba(test[FEATURES['pit']])[:, 1], threshold),
+            'model': evaluate.pit_scores(test[target], test_chance, threshold),
             'baselines': evaluate.pit_baselines(val, test, target),
+            'calibration': evaluate.calibration(test[target], test_chance),
         },
         'compound': {
             'model': evaluate.compound_scores(cmp_test[TARGETS['compound']], cmp_pred),
@@ -201,6 +234,10 @@ def main(csv_path: str):
         'circuits': circuits,
         'compound_classes': classes,
         'pit_threshold': threshold,
+        'pit_scale': scale,
+        'pit_average': float(train[target].mean()),
+        # Seasons used for training or tuning; replays may only show other ones
+        'trained_seasons': sorted(int(s) for s in set(train['season']) | set(val['season'])),
         # The live feed does not always say how long the race is
         'race_laps': {k: int(v) for k, v in df.groupby('circuit_id')['total_race_laps'].median().items()},
     }

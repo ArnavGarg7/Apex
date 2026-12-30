@@ -15,7 +15,7 @@ import fastf1
 
 # Add project root to path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-from ml.features import RACE_CONTEXT, circuit_key, engineer_features, get_pit_loss, race_context
+from ml.features import RACE_CONTEXT, TYRE_CONTEXT, circuit_key, engineer_features, get_pit_loss, race_context
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s')
 logger = logging.getLogger(__name__)
@@ -51,6 +51,7 @@ def process_session(session) -> pd.DataFrame:
             continue
         context = [race_context(ends, stops, driver, lap) for lap in feat_df['lap_number']]
         feat_df[RACE_CONTEXT] = pd.DataFrame(context, index=feat_df.index, columns=RACE_CONTEXT).astype(float)
+        feat_df[TYRE_CONTEXT] = float('nan')  # not available from FastF1
         # Identifiers, for splitting by race. ml/train.py never trains on them.
         feat_df.insert(0, 'season', season)
         feat_df.insert(1, 'round', round_num)

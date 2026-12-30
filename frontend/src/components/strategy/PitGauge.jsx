@@ -9,7 +9,10 @@ function probToAngle(prob) {
   return MIN_ANGLE + (prob * (MAX_ANGLE - MIN_ANGLE));
 }
 
-export default function PitGauge({ confidence = 0, isPitWindow = false }) {
+const FULL_SCALE = 0.5; // stops are rare: even a 50% chance next lap is extreme
+
+export default function PitGauge({ confidence: chance = 0, isPitWindow = false }) {
+  const confidence = Math.min(chance / FULL_SCALE, 1); // needle position
   const needleRef   = useRef(null);
   const overlayRef  = useRef(null);
   const labelRef    = useRef(null);
@@ -24,9 +27,6 @@ export default function PitGauge({ confidence = 0, isPitWindow = false }) {
     });
 
     if (isPitWindow) {
-      // Snap needle to right
-      gsap.to(needleRef.current, { rotate: MAX_ANGLE, duration: 0.2, ease: 'power3.out' });
-
       // Red pulse on face
       const tl = gsap.timeline({ repeat: -1 });
       tl.to(overlayRef.current, { opacity: 0.15, duration: 0.4, ease: 'power2.out' })
@@ -46,7 +46,7 @@ export default function PitGauge({ confidence = 0, isPitWindow = false }) {
     }
   }, [confidence, isPitWindow]);
 
-  const gaugeColor = confidence > 0.6 ? '#E10600' : confidence > 0.4 ? '#F59E0B' : '#808080';
+  const gaugeColor = isPitWindow ? '#E10600' : chance > 0.05 ? '#F59E0B' : '#909090';
 
   return (
     <div style={{ position: 'relative', width: 320, height: 200, margin: '0 auto', userSelect: 'none' }}>
@@ -136,7 +136,7 @@ export default function PitGauge({ confidence = 0, isPitWindow = false }) {
           opacity: 0,
         }}
       >
-        PIT NOW
+        PIT WINDOW
       </div>
 
       {/* Confidence % */}
@@ -152,9 +152,9 @@ export default function PitGauge({ confidence = 0, isPitWindow = false }) {
         textAlign: 'center',
         transition: 'color 0.3s ease',
       }}>
-        {Math.round(confidence * 100)}%
+        {(chance * 100).toFixed(chance < 0.1 ? 1 : 0)}%
         <div style={{ fontFamily: 'Titillium Web', fontSize: '0.6rem', color: '#555', letterSpacing: '0.15em', marginTop: 2 }}>
-          PIT CONFIDENCE
+          STOPS NEXT LAP
         </div>
       </div>
     </div>

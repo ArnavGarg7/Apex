@@ -1,51 +1,52 @@
 // src/hooks/useRaceData.js
-// Fixed: added useEffect to auto-fetch when immediate=true, and refetch on URL change
 import { useState, useCallback, useEffect, useRef } from 'react';
+import { useServerStore } from '@/store/serverStore';
 import { useUserStore } from '@/store/userStore';
+import { getJson } from '@/utils/api';
 
-// In production, we leave API_BASE empty so browser requests are relative and routed via Nginx /api proxy.
-// In dev, we use either the explicit env var or fallback to the local dev port 8001.
 const API_BASE = 'https://apex-backend-uqtw7bvyla-uc.a.run.app';
 
 /**
  * Generic fetch hook for authenticated API calls.
  * Returns { data, loading, error, refetch }
- * 
+ *
  * Options:
- *   immediate: boolean  — auto-fetch on mount (and when idToken becomes available)
- *   shouldCache: fn    — return false for a response that must not be cached
+ *   immediate: boolean  — fetch on mount, when idToken arrives and when the endpoint
+ *                         changes. Without it nothing loads until refetch() is called.
+ *   cacheKey, cacheTTL  — keep the answer in localStorage
+ *   shouldCache: fn     — return false for a response that must not be cached
  *   deps: any[]         — extra dependencies that trigger a re-fetch when changed
  */
 export function useRaceData(endpoint, { immediate = false, deps = [], cacheKey = null, cacheTTL = 86400000, shouldCache = () => true } = {}) {
-  const idToken  = useUserStore((s) => s.idToken);
-  const [data,    setData]    = useState(null);
+  const idToken = useUserStore((s) => s.idToken);
+  const retryAttempt = useServerStore((s) => s.attempt);
+  const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [error,   setError]   = useState(null);
+  const [error, setError] = useState(null);
   const [currentUrl, setCurrentUrl] = useState(endpoint);
+  const latest = useRef(endpoint);
+  const failed = useRef(false);
+  latest.current = endpoint;
 
-  // If the endpoint drastically changes (user clicked another track), immediately wipe old data
+  // The old answer does not belong to the new endpoint. Only show "loading" if a
+  // request really follows, or the page would wait for one that never comes.
   if (endpoint !== currentUrl) {
     setCurrentUrl(endpoint);
     setData(null);
-    setLoading(true);
+    setError(null);
+    setLoading(immediate);
   }
-
-  // Track whether we've done the initial fetch
-  const hasFetched = useRef(false);
 
   const fetch_ = useCallback(async (forceRefresh = false) => {
     if (!idToken || !endpoint) return null;
-    
-    // Check localStorage cache first
+
     if (cacheKey && !forceRefresh) {
       try {
-        const cachedStr = localStorage.getItem(cacheKey);
-        if (cachedStr) {
-          const parsed = JSON.parse(cachedStr);
-          if (Date.now() - parsed.timestamp < cacheTTL) {
-            setData(parsed.data);
-            return parsed.data;
-          }
+        const cached = JSON.parse(localStorage.getItem(cacheKey));
+        if (cached && Date.now() - cached.timestamp < cacheTTL) {
+          setData(cached.data);
+          setLoading(false);
+          return cached.data;
         }
       } catch (e) {
         console.warn('Cache error', e);
@@ -54,54 +55,38 @@ export function useRaceData(endpoint, { immediate = false, deps = [], cacheKey =
 
     setLoading(true);
     setError(null);
+    failed.current = false;
     try {
-      // Use standard relative fetch which is most robust in both dev and prod
-      const fullUrl = `${API_BASE}${endpoint}`;
-      
-      const res = await fetch(fullUrl, {
-        headers: { 
-          'Authorization': `Bearer ${idToken}`,
-          'Accept': 'application/json'
-        },
+      const json = await getJson(`${API_BASE}${endpoint}`, { Authorization: `Bearer ${idToken}`, Accept: 'application/json' }, {
+        onStatus: useServerStore.getState().setStatus,
       });
-
-      if (!res.ok) {
-        const text = await res.text();
-        throw new Error(`HTTP ${res.status}: ${text}`);
+      if (cacheKey && shouldCache(json)) {
+        try { localStorage.setItem(cacheKey, JSON.stringify({ timestamp: Date.now(), data: json })); } catch { /* storage full or blocked */ }
       }
-
-      const json = await res.json();
-      
-      // Save to cache if requested (and not fallback data)
-      const isFallback = json?.articles?.some(a => a.title?.includes("Hamilton's Ferrari"));
-      if (cacheKey && !isFallback && shouldCache(json)) {
-        localStorage.setItem(cacheKey, JSON.stringify({
-          timestamp: Date.now(),
-          data: json
-        }));
-      }
-      
-      setData(json);
+      if (latest.current === endpoint) setData(json); // ignore answers to an older question
       return json;
     } catch (err) {
-      setError(err.message);
-      console.error('Fetch error:', err);
+      if (latest.current === endpoint) {
+        failed.current = true;
+        setError(err.message);
+      }
       return null;
     } finally {
-      setLoading(false);
+      if (latest.current === endpoint) setLoading(false);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [endpoint, idToken, cacheKey, cacheTTL]);
 
-  // Auto-fetch when:
-  //   1. immediate=true and idToken is available (first time)
-  //   2. deps change (e.g., year, circuit, etc.)
   useEffect(() => {
-    if (!immediate) return;
-    if (!idToken) return;
-    fetch_();
+    if (immediate && idToken) fetch_();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [immediate, idToken, endpoint, ...deps]);
+
+  // The visitor pressed Retry: repeat only what failed
+  useEffect(() => {
+    if (retryAttempt > 0 && failed.current) fetch_(true);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [retryAttempt]);
 
   return { data, loading, error, refetch: fetch_ };
 }

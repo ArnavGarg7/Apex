@@ -44,7 +44,7 @@ export default function Dashboard() {
       </div>
 
       {/* Session stat cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14, marginBottom: 24 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: 14, marginBottom: 24 }}>
         {stats.map(({ label, value }) => (
           <MagneticWrapper key={label} strength={0.25}>
             <div className="panel" style={{ padding: '18px 22px' }}>
@@ -56,7 +56,7 @@ export default function Dashboard() {
       </div>
 
       {/* Main grid: timing + standings snapshot */}
-      <div style={{ display: 'grid', gridTemplateColumns: isLive ? '1fr 320px' : '1fr', gap: 20, marginBottom: 20 }}>
+      <div className={isLive ? 'split-side' : ''} style={{ '--side': '320px', marginBottom: 20 }}>
 
         {/* Live timing or next race */}
         <div className="panel" style={{ borderTop: '2px solid #E10600' }}>

@@ -12,11 +12,11 @@ export default function StrategyPanel({ prediction }) {
   return (
     <>
       <div style={{ fontFamily: 'Titillium Web', fontSize: '0.75rem', color: '#F59E0B' }}>
-        Experimental: most pit calls turn out wrong. The percentage is a relative score, not a probability.
+        Experimental. The percentage is the real chance of a stop on the very next lap. On an average lap that is about 3%.
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
         <div className="panel" style={{ flex: '1 1 340px', minWidth: 0 }}>
-          <div className="panel-header">Pit Confidence</div>
+          <div className="panel-header">Chance of a stop</div>
           <PitGauge confidence={prediction.pit_confidence} isPitWindow={prediction.should_pit} />
         </div>
         <div className="panel" style={{ flex: '0 1 220px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: 20 }}>

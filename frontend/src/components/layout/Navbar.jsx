@@ -5,7 +5,7 @@ import { useUserStore } from '@/store/userStore';
 import { signOutUser } from '@/firebase';
 import DataDelayBadge from '@/components/shared/DataDelayBadge';
 
-export default function Navbar() {
+export default function Navbar({ menuOpen = false, onMenu }) {
   const { currentSession, isLive } = useSessionStore();
   const { user } = useUserStore();
 
@@ -25,11 +25,15 @@ export default function Navbar() {
         borderBottom: '1px solid rgba(255,255,255,0.07)',
         display: 'flex',
         alignItems: 'center',
-        padding: '0 24px',
-        gap: 24,
+        padding: '0 clamp(12px, 2vw, 24px)',
+        gap: 'clamp(10px, 2vw, 24px)',
         boxShadow: '0 4px 24px rgba(0,0,0,0.6)',
       }}
     >
+      <button type="button" className="menu-button" onClick={onMenu} aria-expanded={menuOpen} aria-label={menuOpen ? 'Close menu' : 'Open menu'}>
+        {menuOpen ? '✕' : '☰'}
+      </button>
+
       {/* Logo */}
       <Link to="/dashboard" style={{ textDecoration: 'none', flexShrink: 0, display: 'flex', alignItems: 'center', gap: 12 }}>
         <span style={{
@@ -42,8 +46,7 @@ export default function Navbar() {
         }}>
           APEX
         </span>
-        <div style={{ width: 1, height: 20, background: '#333' }} />
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+        <div className="tagline" style={{ borderLeft: '1px solid #333', paddingLeft: 12, display: 'flex', flexDirection: 'column', gap: 1 }}>
           <span style={{ fontFamily: 'Orbitron, monospace', fontSize: '0.5rem', color: '#555', letterSpacing: '0.2em', textTransform: 'uppercase' }}>
             F1 Intelligence
           </span>

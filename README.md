@@ -13,7 +13,8 @@ APEX is a premium Formula 1 data analytics and strategy platform. It combines li
 - **Championship**: Full WDC/WCC standings history with visual gap charts.
 - **Encyclopedia**: Complete historical database of all-time F1 drivers and constructors (paginated).
 - **Teammate Battle**: In-season head-to-head qualifying and race statistics per team.
-- **Race Replay**: Replay any 2026 race lap by lap, with timing, lap chart, strategy and a "Model vs Reality" view of every pit forecast. No sign-in needed.
+- **Race Replay**: Replay any 2026 race lap by lap, with timing, lap chart, strategy and a "Model vs Reality" view of every pit forecast. Every moment has its own link. No sign-in needed.
+- **Beat the Model**: Call real pit stops yourself and see who scores more, you or the AI. No sign-in needed.
 - **Undercut Simulator**: Fitted on real undercut attempts since 2023, for live races and replays.
 - **Strategy Predictor** (Experimental): XGBoost models that estimate the chance of a pit stop on the next lap, the next tyre, and the laps left to the next stop. See [model scores](#-model-scores).
 - **Global Circuit Hub**: Metadata and topology for all 24 historical and modern F1 circuits.
@@ -79,7 +80,7 @@ Scored on 23 races the models never saw (the whole 2026 season), after training 
 
 | Which tyre next? | Macro-F1 | Accuracy |
 |---|---|---|
-| **Model** | 0.38 | 0.52 |
+| **Model** | 0.52 | 0.71 |
 | Baseline: most common next tyre | 0.14 | 0.39 |
 | Baseline: most common after current tyre | 0.27 | 0.46 |
 
@@ -88,9 +89,19 @@ Scored on 23 races the models never saw (the whole 2026 season), after training 
 | **Model** | 5.65 |
 | Baseline: average laps to stop | 7.03 |
 | Baseline: average stint length | 7.31 |
+
+| When the model says... | ...it really happens | Laps |
+|---|---|---|
+| 0.8% | 1.4% | 15073 |
+| 3.2% | 2.9% | 5816 |
+| 7.1% | 6.5% | 2873 |
+| 13.8% | 12.6% | 1669 |
+| 24.9% | 16.6% | 429 |
 <!-- ml-scores:end -->
 
 The Strategy Predictor is labelled Experimental: compare it with the baselines above. Its pit calls are still wrong far more often than right.
+
+New races are added by themselves: `.github/workflows/update-replays.yml` runs every Monday and Wednesday, builds a replay of any new race and records how the models did. The models are not retrained, so each new race is a fair test. To do it by hand: `python -m scripts.update_replays`.
 
 To retrain:
 ```bash

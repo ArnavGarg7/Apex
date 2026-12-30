@@ -421,6 +421,51 @@ h4, h5, h6    { font-family: var(--font-body);    font-weight: 700; }
   to   { transform: translateY(0);     opacity: 1; }
 }
 
+/* ── Layout that adapts to phones ──────────────────────────────── */
+.main-content { padding: 28px 32px; }
+
+/* Main column with a side column that drops below it on small screens */
+.split-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--side, 320px);
+  gap: 20px;
+  align-items: start;
+}
+
+.server-status {
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 18px; padding: 12px 18px;
+  border: 1px solid; border-radius: 6px; background: #1a1a1a;
+  font-family: 'Titillium Web', sans-serif; font-size: 0.9rem; color: #ddd;
+}
+
+.menu-button, .menu-backdrop { display: none; }
+
+@media (max-width: 900px) {
+  .split-side { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 700px) {
+  .main-content { padding: 18px 14px; }
+  .main-content .panel { padding: 16px; }
+
+  .menu-button {
+    display: block; width: 40px; height: 40px; flex-shrink: 0;
+    background: none; border: 1px solid #333; border-radius: 6px;
+    color: #fff; font-size: 1.1rem; cursor: pointer;
+  }
+  .tagline { display: none !important; }
+  aside.sidebar { display: none !important; }
+  aside.sidebar.sidebar-open {
+    display: flex !important; position: fixed !important;
+    top: 56px; left: 0; bottom: 0; width: 230px !important;
+  }
+  .menu-backdrop {
+    display: block; position: fixed; inset: 56px 0 0 0; z-index: 90;
+    background: rgba(0, 0, 0, 0.6); border: none;
+  }
+}
+
 /* ── Reduced Motion ────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

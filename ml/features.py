@@ -24,11 +24,14 @@ SAFETY_CAR_CODES = {'4', '6', '7'}
 
 # --- One feature list per model -----------------------------------------------
 RACE_CONTEXT = ['gap_ahead', 'gap_behind', 'rivals_pitted', 'cars_pitted']  # see race_context()
+TYRE_CONTEXT = ['new_soft', 'new_medium', 'new_hard',                  # see tyre_context()
+                'pace_soft', 'pace_medium', 'pace_hard',
+                'fitted_soft', 'fitted_medium', 'fitted_hard', 'fitted_wet', 'laps_left']
 FEATURES = {
     'pit': ['lap_number', 'tyre_age', 'compound_enc', 'lap_time_delta', 'sc_lap',
             'circuit_id_enc', 'total_race_laps', 'pit_loss_avg', 'tyre_types_used', *RACE_CONTEXT],
     'compound': ['lap_number', 'tyre_age', 'compound_enc', 'sc_lap',
-                 'circuit_id_enc', 'total_race_laps', 'tyre_types_used'],
+                 'circuit_id_enc', 'total_race_laps', 'tyre_types_used', *TYRE_CONTEXT],
     'window': ['lap_number', 'tyre_age', 'compound_enc', 'lap_time_delta', 'sc_lap',
                'circuit_id_enc', 'total_race_laps', 'pit_loss_avg', 'tyre_types_used', *RACE_CONTEXT],
 }
@@ -147,6 +150,94 @@ def race_context(ends: dict, stops: dict, driver, lap: int) -> dict:
                 rivals += 1
     return {'gap_ahead': min(ahead, default=None), 'gap_behind': min(behind, default=None),
             'rivals_pitted': rivals, 'cars_pitted': cars}
+
+
+DRY = ('SOFT', 'MEDIUM', 'HARD')
+# New sets each driver gets for a weekend, in DRY order
+SETS = {'normal': (8, 3, 2), 'sprint': (6, 4, 2)}
+PIT_LANE_S = 30  # a rival's new tyre can be seen once it is back on track
+
+
+def weekend_summary(stints: list, laps: list, race_key: int, practice_keys: set, sprint: bool) -> dict:
+    """
+    What the sessions before the race say about tyres:
+      new_sets - {driver: [soft, medium, hard]} new sets already used
+      pace     - long-run pace per tyre in practice, in seconds against the average
+                 of the tyres the same driver tried in the same session (None = no data)
+    """
+    new_sets, runs, driven = {}, {}, {}
+    for s in stints:
+        if s['session_key'] == race_key or s.get('compound') not in DRY:
+            continue
+        if s.get('tyre_age_at_start') == 0:
+            new_sets.setdefault(str(s['driver_number']), [0, 0, 0])[DRY.index(s['compound'])] += 1
+        if s['session_key'] in practice_keys and (s.get('lap_end') or 0) - (s.get('lap_start') or 0) >= 4:
+            runs.setdefault((s['session_key'], s['driver_number']), []).append(s)
+    for l in laps:
+        if l['session_key'] in practice_keys and l.get('lap_duration') and not l.get('is_pit_out_lap'):
+            driven.setdefault((l['session_key'], l['driver_number']), []).append(l)
+
+    differences = {c: [] for c in DRY}
+    for key, long_runs in runs.items():
+        timed = driven.get(key, [])
+        if not timed:
+            continue
+        limit = min(l['lap_duration'] for l in timed) * 1.07
+        medians = {}
+        for compound in DRY:
+            times = [l['lap_duration'] for s in long_runs if s['compound'] == compound for l in timed
+                     if s['lap_start'] <= l['lap_number'] <= s['lap_end'] and l['lap_duration'] <= limit]
+            if len(times) >= 3:
+                medians[compound] = float(np.median(times))
+        if len(medians) >= 2:
+            average = sum(medians.values()) / len(medians)
+            for compound, value in medians.items():
+                differences[compound].append(value - average)
+    return {'sprint': bool(sprint), 'new_sets': new_sets,
+            'pace': [round(sum(d) / len(d), 3) if len(d) >= 3 else None for d in differences.values()]}
+
+
+def tyre_context(ends: dict, stints: dict, weekend: Optional[dict], driver, lap: int, total_laps: int) -> dict:
+    """
+    What helps to choose the next tyre, as known when `driver` completes `lap`.
+
+    stints: {driver: [{compound, start, age}, ...]} in order, for every car
+
+    new_*    - new sets the driver still has (None when the weekend data is missing)
+    pace_*   - practice pace per tyre, from weekend_summary()
+    fitted_* - share of the tyres fitted so far in this race, by all other cars
+    """
+    out = dict.fromkeys(TYRE_CONTEXT)
+    out['laps_left'] = total_laps - lap
+    if weekend:
+        used = list(weekend['new_sets'].get(str(driver), [0, 0, 0]))
+        for s in stints.get(driver, []):
+            if s['compound'] in DRY and s['age'] == 0 and s['start'] <= lap:
+                used[DRY.index(s['compound'])] += 1
+        available = SETS['sprint' if weekend['sprint'] else 'normal']
+        for name, sets, gone, pace in zip(('soft', 'medium', 'hard'), available, used, weekend['pace']):
+            out[f'new_{name}'] = max(sets - gone, 0)
+            out[f'pace_{name}'] = pace
+    now = ends.get(driver, {}).get(lap)
+    if now is not None:
+        seen = [s['compound'] for other, runs in stints.items() if other != driver for s in runs[1:]
+                if ends.get(other, {}).get(s['start'] - 1, math.inf) + PIT_LANE_S <= now and s['compound'] in COMPOUND_MAP]
+        if seen:
+            for name in DRY:
+                out[f'fitted_{name.lower()}'] = seen.count(name) / len(seen)
+            out['fitted_wet'] = sum(c not in DRY for c in seen) / len(seen)
+    return out
+
+
+def openf1_stints(stints: list) -> dict:
+    """OpenF1 stints as {driver: [{compound, start, end, age}, ...]}."""
+    result = {}
+    for s in sorted(stints, key=lambda s: s.get('stint_number') or 0):
+        if s.get('lap_start') and s.get('lap_end'):
+            result.setdefault(s['driver_number'], []).append({
+                'compound': (s.get('compound') or 'UNKNOWN').upper(), 'start': s['lap_start'],
+                'end': s['lap_end'], 'age': s.get('tyre_age_at_start') or 0})
+    return result
 
 
 def race_distance(laps: list) -> int:

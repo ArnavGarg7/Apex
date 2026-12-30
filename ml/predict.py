@@ -6,6 +6,7 @@ import logging
 import math
 import os
 import pickle
+import numpy as np
 import pandas as pd
 from ml.features import COMPOUND_DECODE, FEATURES
 from ml.shap_explain import explain_prediction
@@ -39,6 +40,13 @@ def _load_models():
     logger.info("All ML models loaded successfully")
 
 
+def to_chance(raw_scores, scale):
+    """Raw classifier scores -> the real chance of a stop on the next lap."""
+    raw = np.clip(np.asarray(raw_scores, dtype=float), 1e-6, 1 - 1e-6)
+    slope, intercept = scale
+    return 1 / (1 + np.exp(-(slope * np.log(raw / (1 - raw)) + intercept)))
+
+
 def models_loaded() -> bool:
     _load_models()
     return bool(_models)
@@ -62,7 +70,7 @@ def predict_pit(feature_row: dict) -> dict:
     Returns:
         dict with:
           - should_pit: bool
-          - pit_confidence: float [0,1]
+          - pit_confidence: float [0,1], the chance of stopping on the next lap
           - recommended_compound: str (SOFT/MEDIUM/HARD/INTERMEDIATE/WET)
           - compound_probabilities: dict[str, float]
           - optimal_pit_lap: int
@@ -84,7 +92,7 @@ def predict_pit(feature_row: dict) -> dict:
 
     # Pit probability. The threshold was chosen on validation races.
     X_pit = inputs('pit')
-    pit_prob = float(_models['pit'].predict_proba(X_pit)[0][1])
+    pit_prob = float(to_chance(_models['pit'].predict_proba(X_pit)[0][1], meta['pit_scale']))
 
     # Next compound. Compounds absent from training get probability 0.
     probs = dict(zip(meta['compound_classes'], _models['compound'].predict_proba(inputs('compound'))[0]))

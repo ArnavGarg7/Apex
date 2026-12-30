@@ -3,8 +3,12 @@ backend/services/simulation_service.py
 Monte Carlo simulation for the F1 Drivers' and Constructors' Championships.
 """
 import random
+from collections import Counter
 from backend.services.fastf1_service import get_standings
 from backend.services.season_service import get_calendar
+
+POINTS = (25, 18, 15, 12, 10, 8, 6, 4, 2, 1)
+
 
 def simulate_championship(year: int, remaining_races: int = 5, iterations: int = 1000) -> dict:
     """
@@ -23,72 +27,42 @@ def simulate_championship(year: int, remaining_races: int = 5, iterations: int =
     if not drivers:
         return {"drivers": [], "constructors": []}
 
-    # Weighting based on current gaps to leader and wins (basic proxy for pace)
-    def calculate_base_pace(item_list):
-        pace = {}
-        for idx, item in enumerate(item_list):
-            points = float(item.get('points', 0))
-            wins = item.get('wins', 0)
-            position = item.get('position', len(item_list))
-            
-            # Base pace of 1000 for everyone. Points and standings add a slight advantage.
-            # This ensures random variance (0.8 - 1.2) creates massive overlap between all drivers,
-            # allowing realistic unpredictable race outcomes instead of deterministic sorting.
-            pace_score = 1000 + (points * 0.5) + (wins * 10) + ((25 - position) * 2)
-            
-            pace[item.get('driver_code', item.get('team_name', f'UNK_{idx}'))] = pace_score
-        return pace
+    # Everyone starts at 1000; points, wins and position add a small advantage. The
+    # random +-20% per race is larger than most gaps, so surprises stay possible.
+    pace = {}
+    for d in drivers:
+        position = d.get('position') or len(drivers)
+        pace[d['driver_code']] = (1000 + float(d.get('points') or 0) * 0.5
+                                  + (d.get('wins') or 0) * 10 + (25 - position) * 2)
+    team_of = {d['driver_code']: d.get('team_name') for d in drivers}
+    driver_start = {d['driver_code']: float(d.get('points') or 0) for d in drivers}
+    team_start = {c['team_name']: float(c.get('points') or 0) for c in constructors}
+    driver_titles, team_titles = Counter(), Counter()
 
-    drv_pace = calculate_base_pace(drivers)
-    con_pace = calculate_base_pace(constructors)
+    for _ in range(iterations):
+        driver_points, team_points = dict(driver_start), dict(team_start)
+        for _ in range(remaining_races):
+            result = sorted(pace, key=lambda code: pace[code] * random.uniform(0.8, 1.2), reverse=True)
+            for code, points in zip(result, POINTS):
+                driver_points[code] += points
+                if team_of[code] in team_points:  # a team scores with both of its cars
+                    team_points[team_of[code]] += points
+        driver_titles[max(driver_points, key=driver_points.get)] += 1
+        if team_points:
+            team_titles[max(team_points, key=team_points.get)] += 1
 
-    def run_monte_carlo(items, pace_dict, id_key, name_key):
-        wins = {item[id_key]: 0 for item in items}
-        
-        # F1 standard points system
-        points_system = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1]
-
-        for _ in range(iterations):
-            # Copy starting points
-            sim_points = {item[id_key]: float(item.get('points', 0)) for item in items}
-            
-            for _r in range(remaining_races):
-                # Add some randomness to pace for this specific race
-                race_pace = {k: v * random.uniform(0.8, 1.2) for k, v in pace_dict.items()}
-                # Sort by highest race pace
-                sorted_results = sorted(race_pace.items(), key=lambda x: x[1], reverse=True)
-                
-                # Assign points to top 10
-                for i, (k, _) in enumerate(sorted_results[:10]):
-                    sim_points[k] += points_system[i]
-
-            # Find the champion of this iteration
-            champion = max(sim_points.items(), key=lambda x: x[1])[0]
-            wins[champion] += 1
-            
-        # Calculate probabilities
-        probs = []
-        for item in items:
-            code = item[id_key]
-            prob = (wins[code] / iterations) * 100
-            if prob > 0:
-                probs.append({
-                    id_key: code,
-                    'name': item.get(name_key, code),
-                    'current_points': item.get('points', 0),
-                    'probability': round(prob, 1),
-                    'color_ref': item.get('team_name', '')
-                })
-        
-        # Sort by probability descending
-        return sorted(probs, key=lambda x: x['probability'], reverse=True)
-
-    driver_probs = run_monte_carlo(drivers, drv_pace, 'driver_code', 'driver_name')
-    constructor_probs = run_monte_carlo(constructors, con_pace, 'team_name', 'team_name')
+    def chances(items, titles, id_key, name_key):
+        return [{
+            id_key: item[id_key],
+            'name': item.get(name_key) or item[id_key],
+            'current_points': item.get('points', 0),
+            'probability': round(100 * titles[item[id_key]] / iterations, 1),
+            'color_ref': item.get('team_name', ''),
+        } for item in sorted(items, key=lambda item: -titles[item[id_key]]) if titles[item[id_key]]]
 
     return {
-        "drivers": driver_probs,
-        "constructors": constructor_probs,
-        "iterations": iterations,
-        "remaining_races_assumed": remaining_races
+        'drivers': chances(drivers, driver_titles, 'driver_code', 'driver_name'),
+        'constructors': chances(constructors, team_titles, 'team_name', 'team_name'),
+        'iterations': iterations,
+        'remaining_races_assumed': remaining_races,
     }

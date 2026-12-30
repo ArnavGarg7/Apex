@@ -50,7 +50,7 @@
     }
   },
   "pit": {
-    "threshold": 0.7340627908706665,
+    "threshold": 0.0908266972319476,
     "model": {
       "precision": 0.12684124386252046,
       "recall": 0.3659976387249115,
@@ -71,12 +71,43 @@
         "pr_auc": 0.05288447499726497,
         "tyre_age": 33.0
       }
+    },
+    "calibration": {
+      "brier": 0.030618647301313008,
+      "brier_always_average": 0.03168050912492695,
+      "groups": [
+        {
+          "said": 0.008,
+          "happened": 0.014,
+          "laps": 15073
+        },
+        {
+          "said": 0.032,
+          "happened": 0.029,
+          "laps": 5816
+        },
+        {
+          "said": 0.071,
+          "happened": 0.065,
+          "laps": 2873
+        },
+        {
+          "said": 0.138,
+          "happened": 0.126,
+          "laps": 1669
+        },
+        {
+          "said": 0.249,
+          "happened": 0.166,
+          "laps": 429
+        }
+      ]
     }
   },
   "compound": {
     "model": {
-      "macro_f1": 0.3752992253396731,
-      "accuracy": 0.5224586288416075
+      "macro_f1": 0.5237318034887476,
+      "accuracy": 0.7115839243498818
     },
     "baselines": {
       "most_common_next_tyre": {

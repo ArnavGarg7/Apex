@@ -30,7 +30,7 @@ export default function ModelVsReality({ replay, lap, driver, onDriver }) {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14 }}>
         <Score label="Stop lap" right={s.lap_ok} total={s.stops} note={`Forecast within ${s.close} laps, made up to ${s.look_ahead} laps before the stop`} />
         <Score label="Next tyre" right={s.tyre_ok} total={s.stops} note="Forecast the tyre the team fitted" />
-        <Score label="Pit now calls" right={s.alarms_ok} total={s.alarms} note={`The car stopped within the next ${s.close} laps`} />
+        <Score label="Pit window calls" right={s.alarms_ok} total={s.alarms} note={`The car stopped within the next ${s.close} laps`} />
       </div>
 
       <div className="panel">

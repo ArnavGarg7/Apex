@@ -6,7 +6,7 @@ Everything a baseline needs is learned from the training races only.
 import numpy as np
 import pandas as pd
 from sklearn.metrics import (
-    average_precision_score, f1_score, mean_absolute_error,
+    average_precision_score, brier_score_loss, f1_score, mean_absolute_error,
     precision_recall_curve, precision_score, recall_score,
 )
 
@@ -27,6 +27,20 @@ def best_threshold(y_true, scores) -> float:
     precision, recall, thresholds = precision_recall_curve(y_true, scores)
     f1 = 2 * precision * recall / np.maximum(precision + recall, 1e-12)
     return float(thresholds[np.argmax(f1[:-1])])
+
+
+def calibration(y_true, chance) -> dict:
+    """Do the percentages mean what they say? Groups laps by the chance they were given."""
+    y_true, chance = np.asarray(y_true), np.asarray(chance, dtype=float)
+    groups = []
+    for low, high in ((0, .02), (.02, .05), (.05, .1), (.1, .2), (.2, 1.01)):
+        inside = (chance >= low) & (chance < high)
+        if inside.any():
+            groups.append({'said': round(float(chance[inside].mean()), 3),
+                           'happened': round(float(y_true[inside].mean()), 3), 'laps': int(inside.sum())})
+    average = np.full(len(y_true), y_true.mean())
+    return {'brier': float(brier_score_loss(y_true, chance)),
+            'brier_always_average': float(brier_score_loss(y_true, average)), 'groups': groups}
 
 
 def pit_baselines(val: pd.DataFrame, test: pd.DataFrame, target: str) -> dict:

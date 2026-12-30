@@ -1,22 +1,21 @@
 // src/pages/Replay.jsx: Race Replay. Public: static files, no login or backend needed.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import PageTransition from '@/components/animations/PageTransition';
 import TimingTable from '@/components/live/TimingTable';
 import LapChart from '@/components/live/LapChart';
 import StrategyPanel from '@/components/strategy/StrategyPanel';
 import UndercutSim from '@/components/strategy/UndercutSim';
 import ModelVsReality from '@/components/replay/ModelVsReality';
+import SeasonForm from '@/components/replay/SeasonForm';
+import ShareButton from '@/components/shared/ShareButton';
 import { lapChartAt, predictionAt, timingAt } from '@/utils/replay';
+import { loadReplay, loadReplayIndex } from '@/utils/replayFiles';
+import { readReplayLink, replayLink } from '@/utils/replayLink';
 
-const TABS = [['timing', 'TIMING'], ['chart', 'LAP CHART'], ['strategy', 'STRATEGY'], ['reality', 'MODEL VS REALITY']];
+const TAB_LABELS = [['timing', 'TIMING'], ['chart', 'LAP CHART'], ['strategy', 'STRATEGY'], ['reality', 'MODEL VS REALITY']];
 const SPEEDS = [1, 2, 4];
 const MS_PER_LAP = 1600;
-
-async function loadJson(file) {
-  const res = await fetch(`/data/replays/${file}`);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res.json();
-}
 
 function StrategyTab({ replay, rows, lap, driver, onDriver }) {
   const running = rows.filter((r) => !r.out);
@@ -54,8 +53,10 @@ function StrategyTab({ replay, rows, lap, driver, onDriver }) {
 }
 
 export default function Replay() {
+  const [params, setParams] = useSearchParams();
   const [races, setRaces] = useState([]);
-  const [file, setFile] = useState('');
+  const [race, setRace] = useState(null);
+  const opening = useRef(null); // where a shared link points, until its race has loaded
   const [replay, setReplay] = useState(null);
   const [error, setError] = useState(null);
   const [lap, setLap] = useState(1);
@@ -65,20 +66,36 @@ export default function Replay() {
   const [driver, setDriver] = useState(null);
 
   useEffect(() => {
-    loadJson('index.json')
-      .then((list) => { setRaces(list); setFile(list[list.length - 1].file); })
+    loadReplayIndex()
+      .then((list) => {
+        const link = readReplayLink(params.toString(), list);
+        opening.current = link;
+        setTab(link.tab);
+        setRaces(list);
+        setRace(link.race);
+      })
       .catch(() => setError('The replay list could not be loaded. Please refresh the page.'));
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (!file) return undefined;
+    if (!race) return undefined;
     let current = true;
     setReplay(null); setPlaying(false); setLap(1); setDriver(null); setError(null);
-    loadJson(file)
-      .then((data) => { if (current) setReplay(data); })
+    loadReplay(race)
+      .then((data) => {
+        if (!current) return;
+        const link = opening.current;
+        opening.current = null;
+        if (link) {
+          setLap(Math.min(link.lap, data.total_laps));
+          const match = Object.entries(data.drivers).find(([, d]) => d.code === link.driver);
+          setDriver(match ? Number(match[0]) : null);
+        }
+        setReplay(data);
+      })
       .catch(() => { if (current) setError('This race could not be loaded. Please try another one.'); });
     return () => { current = false; };
-  }, [file]);
+  }, [race]);
 
   const total = replay?.total_laps ?? 1;
   useEffect(() => {
@@ -87,6 +104,12 @@ export default function Replay() {
     const id = setTimeout(() => setLap((l) => Math.min(l + 1, total)), MS_PER_LAP / speed);
     return () => clearTimeout(id);
   }, [playing, lap, speed, total]);
+
+  // Keep the address bar on this moment, so copying it works too
+  const link = race && replay ? replayLink({ file: race.file, lap, driver: driver && replay.drivers[driver]?.code, tab }) : null;
+  useEffect(() => {
+    if (link && !playing) setParams(link.split('?')[1], { replace: true });
+  }, [link, playing]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const rows = useMemo(() => (replay ? timingAt(replay, lap) : []), [replay, lap]);
   const chart = useMemo(() => (replay && tab === 'chart' ? lapChartAt(replay, lap) : {}), [replay, lap, tab]);
@@ -104,7 +127,7 @@ export default function Replay() {
           <h1 style={{ fontSize: '1.2rem', marginBottom: 4 }}>Race Replay</h1>
           <p style={{ color: '#888', fontSize: '0.85rem' }}>Relive a real race lap by lap and see what the models would have said. They never trained on these races.</p>
         </div>
-        <select id="replay-race" aria-label="Race" value={file} onChange={(e) => setFile(e.target.value)} className="apex-select" style={{ width: 'auto', maxWidth: '100%' }}>
+        <select id="replay-race" aria-label="Race" value={race?.file || ''} onChange={(e) => setRace(races.find((r) => r.file === e.target.value))} className="apex-select" style={{ width: 'auto', maxWidth: '100%' }}>
           {races.map((r) => <option key={r.file} value={r.file}>{r.season} R{r.round} {r.name}</option>)}
         </select>
       </div>
@@ -127,11 +150,12 @@ export default function Replay() {
             <div className="seg-control">
               {SPEEDS.map((s) => <button key={s} className={`seg-btn ${speed === s ? 'active' : ''}`} onClick={() => setSpeed(s)}>{s}x</button>)}
             </div>
+            <ShareButton id="replay-share" label="Share this moment" url={() => `${window.location.origin}${link}`} />
             {replay.safety_car.includes(lap) && <span className="badge" style={{ background: '#F59E0B', color: '#111' }}>SAFETY CAR</span>}
           </div>
 
           <div className="seg-control" style={{ marginBottom: 16, flexWrap: 'wrap' }}>
-            {TABS.map(([key, label]) => (
+            {TAB_LABELS.map(([key, label]) => (
               <button key={key} id={`replay-tab-${key}`} className={`seg-btn ${tab === key ? 'active' : ''}`} onClick={() => setTab(key)}>{label}</button>
             ))}
           </div>
@@ -139,7 +163,16 @@ export default function Replay() {
           {tab === 'timing' && <div className="panel"><TimingTable data={rows} /></div>}
           {tab === 'chart' && <div className="panel"><LapChart data={chart} width={900} height={440} animate={false} maxLap={total} /></div>}
           {tab === 'strategy' && <StrategyTab replay={replay} rows={rows} lap={lap} driver={driver} onDriver={setDriver} />}
-          {tab === 'reality' && <ModelVsReality replay={replay} lap={lap} driver={driver} onDriver={setDriver} />}
+          {tab === 'reality' && (
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 }}>
+              <div className="panel" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14, flexWrap: 'wrap', padding: '14px 18px' }}>
+                <span style={{ fontFamily: 'Titillium Web', fontSize: '0.9rem', color: '#ccc' }}>Think you can do better?</span>
+                <Link to={`/beat-the-model?race=${race.file.replace('.json', '')}`} className="btn btn-primary" style={{ textDecoration: 'none', color: '#fff' }}>Beat the Model</Link>
+              </div>
+              <ModelVsReality replay={replay} lap={lap} driver={driver} onDriver={setDriver} />
+              <SeasonForm races={races} current={race.file} onPick={setRace} />
+            </div>
+          )}
         </>
       )}
     </PageTransition>

@@ -29,6 +29,9 @@ const ALL_CIRCUITS = [
   { id: 'vegas',       name: 'Las Vegas',    country: 'US', flag: '🇺🇸' },
   { id: 'qatar',       name: 'Qatar',        country: 'QA', flag: '🇶🇦' },
   { id: 'abu_dhabi',   name: 'Abu Dhabi',    country: 'AE', flag: '🇦🇪' },
+  { id: 'madrid',      name: 'Madrid',       country: 'ES', flag: '🇪🇸' },
+  { id: 'portimao',    name: 'Portimão',     country: 'PT', flag: '🇵🇹' },
+  { id: 'istanbul',    name: 'Istanbul',     country: 'TR', flag: '🇹🇷' },
 ];
 
 function CircuitSVG({ topology, mode, loading }) {
@@ -43,8 +46,8 @@ function CircuitSVG({ topology, mode, loading }) {
 
   if (!topology || topology.length === 0) return (
     <div style={{ height: 280, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div style={{ fontFamily: 'Orbitron, monospace', fontSize: '0.6rem', color: '#333', letterSpacing: '0.15em' }}>
-        TELEMETRY NOT AVAILABLE (v2)
+      <div style={{ fontFamily: 'Titillium Web', fontSize: '0.9rem', color: '#999', textAlign: 'center', padding: '0 20px' }}>
+        No {mode} data yet: F1 has not raced here since 2021. The layout is available.
       </div>
     </div>
   );
@@ -106,7 +109,7 @@ export default function Circuit() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    fetch('/data/circuits.json?v=2')
+    fetch('/data/circuits.json?v=3')
       .then(res => res.json())
       .then(data => {
         setCircuitsData(data);
@@ -164,7 +167,7 @@ export default function Circuit() {
       </div>
 
       {/* Main content */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: 20, alignItems: 'start' }}>
+      <div className="split-side" style={{ '--side': '340px' }}>
         {/* Circuit map */}
         <div className="panel" style={{ borderTop: '2px solid #E10600' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>

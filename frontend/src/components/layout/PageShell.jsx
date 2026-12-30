@@ -7,12 +7,14 @@
 //  • useEventStream opens an SSE connection when live for *instant* SignalR push updates
 //    (SSE is the primary real-time channel; polling is the reliable fallback)
 
+import { useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { useLivePoll } from '@/hooks/useLivePoll';
 import { useEventStream } from '@/hooks/useEventStream';
 import { useSessionStore } from '@/store/sessionStore';
 import Navbar from './Navbar';
+import ServerStatus from './ServerStatus';
 import Sidebar from './Sidebar';
 
 function GlobalSessionPoller() {
@@ -35,23 +37,25 @@ function GlobalSessionPoller() {
 
 export default function PageShell() {
   const location = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false); // phones only
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', background: '#0D0D0D' }}>
       {/* Global session poller + SSE stream — runs on every page */}
       <GlobalSessionPoller />
 
-      <Navbar />
+      <Navbar menuOpen={menuOpen} onMenu={() => setMenuOpen(!menuOpen)} />
       <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
 
         {/* Sidebar */}
-        <Sidebar />
+        <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
+        {menuOpen && <button type="button" className="menu-backdrop" aria-label="Close menu" onClick={() => setMenuOpen(false)} />}
 
         {/* Main content area */}
         <main
+          className="main-content"
           style={{
             flex: 1,
-            padding: '28px 32px',
             overflowY: 'auto',
             overflowX: 'hidden',
             position: 'relative',
@@ -65,6 +69,7 @@ export default function PageShell() {
           }}
           id="main-content"
         >
+          <ServerStatus />
           <AnimatePresence mode="wait" initial={false}>
             <Outlet key={location.pathname} />
           </AnimatePresence>

@@ -9,7 +9,7 @@
   "summary": {
    "stops": 32,
    "lap_ok": 9,
-   "tyre_ok": 19,
+   "tyre_ok": 22,
    "alarms": 109,
    "alarms_ok": 18,
    "look_ahead": 5,
@@ -26,7 +26,7 @@
   "summary": {
    "stops": 18,
    "lap_ok": 5,
-   "tyre_ok": 16,
+   "tyre_ok": 15,
    "alarms": 18,
    "alarms_ok": 7,
    "look_ahead": 5,
@@ -43,7 +43,7 @@
   "summary": {
    "stops": 25,
    "lap_ok": 15,
-   "tyre_ok": 21,
+   "tyre_ok": 23,
    "alarms": 77,
    "alarms_ok": 49,
    "look_ahead": 5,
@@ -60,7 +60,7 @@
   "summary": {
    "stops": 21,
    "lap_ok": 15,
-   "tyre_ok": 15,
+   "tyre_ok": 16,
    "alarms": 96,
    "alarms_ok": 36,
    "look_ahead": 5,
@@ -77,7 +77,7 @@
   "summary": {
    "stops": 28,
    "lap_ok": 17,
-   "tyre_ok": 11,
+   "tyre_ok": 16,
    "alarms": 175,
    "alarms_ok": 24,
    "look_ahead": 5,
@@ -94,7 +94,7 @@
   "summary": {
    "stops": 68,
    "lap_ok": 27,
-   "tyre_ok": 50,
+   "tyre_ok": 46,
    "alarms": 7,
    "alarms_ok": 1,
    "look_ahead": 5,
@@ -111,7 +111,7 @@
   "summary": {
    "stops": 48,
    "lap_ok": 17,
-   "tyre_ok": 34,
+   "tyre_ok": 43,
    "alarms": 127,
    "alarms_ok": 78,
    "look_ahead": 5,
@@ -128,7 +128,7 @@
   "summary": {
    "stops": 41,
    "lap_ok": 24,
-   "tyre_ok": 25,
+   "tyre_ok": 31,
    "alarms": 141,
    "alarms_ok": 73,
    "look_ahead": 5,
@@ -145,7 +145,7 @@
   "summary": {
    "stops": 50,
    "lap_ok": 36,
-   "tyre_ok": 40,
+   "tyre_ok": 38,
    "alarms": 159,
    "alarms_ok": 51,
    "look_ahead": 5,
@@ -162,7 +162,7 @@
   "summary": {
    "stops": 23,
    "lap_ok": 21,
-   "tyre_ok": 2,
+   "tyre_ok": 18,
    "alarms": 85,
    "alarms_ok": 40,
    "look_ahead": 5,
@@ -179,7 +179,7 @@
   "summary": {
    "stops": 44,
    "lap_ok": 27,
-   "tyre_ok": 26,
+   "tyre_ok": 33,
    "alarms": 156,
    "alarms_ok": 60,
    "look_ahead": 5,
@@ -196,7 +196,7 @@
   "summary": {
    "stops": 64,
    "lap_ok": 14,
-   "tyre_ok": 23,
+   "tyre_ok": 30,
    "alarms": 129,
    "alarms_ok": 52,
    "look_ahead": 5,
@@ -213,7 +213,7 @@
   "summary": {
    "stops": 30,
    "lap_ok": 4,
-   "tyre_ok": 14,
+   "tyre_ok": 19,
    "alarms": 41,
    "alarms_ok": 2,
    "look_ahead": 5,
@@ -230,7 +230,7 @@
   "summary": {
    "stops": 25,
    "lap_ok": 10,
-   "tyre_ok": 18,
+   "tyre_ok": 22,
    "alarms": 77,
    "alarms_ok": 13,
    "look_ahead": 5,
@@ -247,7 +247,7 @@
   "summary": {
    "stops": 36,
    "lap_ok": 29,
-   "tyre_ok": 0,
+   "tyre_ok": 21,
    "alarms": 44,
    "alarms_ok": 8,
    "look_ahead": 5,
@@ -264,7 +264,7 @@
   "summary": {
    "stops": 42,
    "lap_ok": 15,
-   "tyre_ok": 17,
+   "tyre_ok": 21,
    "alarms": 186,
    "alarms_ok": 30,
    "look_ahead": 5,
@@ -281,7 +281,7 @@
   "summary": {
    "stops": 22,
    "lap_ok": 14,
-   "tyre_ok": 6,
+   "tyre_ok": 13,
    "alarms": 140,
    "alarms_ok": 38,
    "look_ahead": 5,
@@ -315,7 +315,7 @@
   "summary": {
    "stops": 45,
    "lap_ok": 23,
-   "tyre_ok": 26,
+   "tyre_ok": 38,
    "alarms": 163,
    "alarms_ok": 53,
    "look_ahead": 5,
@@ -332,7 +332,7 @@
   "summary": {
    "stops": 58,
    "lap_ok": 29,
-   "tyre_ok": 16,
+   "tyre_ok": 35,
    "alarms": 28,
    "alarms_ok": 6,
    "look_ahead": 5,
@@ -349,7 +349,7 @@
   "summary": {
    "stops": 21,
    "lap_ok": 18,
-   "tyre_ok": 0,
+   "tyre_ok": 11,
    "alarms": 44,
    "alarms_ok": 6,
    "look_ahead": 5,
@@ -366,7 +366,7 @@
   "summary": {
    "stops": 41,
    "lap_ok": 21,
-   "tyre_ok": 31,
+   "tyre_ok": 36,
    "alarms": 84,
    "alarms_ok": 38,
    "look_ahead": 5,
@@ -383,7 +383,7 @@
   "summary": {
    "stops": 35,
    "lap_ok": 27,
-   "tyre_ok": 1,
+   "tyre_ok": 22,
    "alarms": 229,
    "alarms_ok": 75,
    "look_ahead": 5,

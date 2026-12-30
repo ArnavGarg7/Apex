@@ -10,7 +10,7 @@ export default function Championship() {
   const [remaining, setRemaining] = useState(5); // Default to simulating 5 out remaining
   
   const { data: calendar } = useRaceData(`/api/calendar/${year}`, { immediate: true, deps: [year] });
-  const { data: simData, loading, error, refetch } = useRaceData(`/api/simulate/monte-carlo?year=${year}&remaining=${remaining}`);
+  const { data: simData, loading, error, refetch } = useRaceData(`/api/simulate/monte-carlo?year=${year}&remaining=${remaining}`, { immediate: true });
 
   const drivers = simData?.drivers || [];
   const teams = simData?.constructors || [];
@@ -50,11 +50,11 @@ export default function Championship() {
 
         <button
           className="btn btn-primary"
-          onClick={refetch}
+          onClick={() => refetch(true)}
           disabled={loading}
           style={{ height: 38, fontSize: '0.65rem', letterSpacing: '0.12em', marginLeft: 'auto' }}
         >
-          {loading ? 'COMPUTING...' : 'RUN MONTE CARLO'}
+          {loading ? 'COMPUTING...' : 'RUN AGAIN'}
         </button>
       </div>
 

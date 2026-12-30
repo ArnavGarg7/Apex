@@ -6,6 +6,7 @@ const LINKS = [
   { to: '/dashboard',    icon: '◼', label: 'Dashboard'    },
   { to: '/live',         icon: '◉', label: 'Live Timing'  },
   { to: '/replay',       icon: '▶', label: 'Race Replay'  },
+  { to: '/beat-the-model', icon: '★', label: 'Beat the Model' },
   { to: '/strategy',     icon: '◈', label: 'Strategy'     },
   { to: '/h2h',          icon: '⇄', label: 'Compare'      },
   { to: '/standings',    icon: '▲', label: 'Standings'     },
@@ -19,12 +20,14 @@ const LINKS = [
   { to: '/encyclopedia', icon: '⊞', label: 'Encyclopedia'  },
 ];
 
-export default function Sidebar() {
-  const [expanded, setExpanded] = useState(false);
+export default function Sidebar({ open = false, onClose }) {
+  const [hovered, setExpanded] = useState(false);
+  const expanded = hovered || open; // `open` is the phone menu
   const location = useLocation();
 
   return (
     <aside
+      className={`sidebar ${open ? 'sidebar-open' : ''}`}
       onMouseEnter={() => setExpanded(true)}
       onMouseLeave={() => setExpanded(false)}
       style={{
@@ -33,7 +36,8 @@ export default function Sidebar() {
         background: 'linear-gradient(180deg, #141414 0%, #0f0f0f 100%)',
         borderRight: '1px solid rgba(255,255,255,0.06)',
         transition: 'width 0.3s cubic-bezier(0.22,1,0.36,1)',
-        overflow: 'hidden',
+        overflowX: 'hidden',
+        overflowY: 'auto',
         flexShrink: 0,
         display: 'flex',
         flexDirection: 'column',
@@ -53,6 +57,7 @@ export default function Sidebar() {
           <Link
             key={to}
             to={to}
+            onClick={onClose}
             title={label}
             style={{
               display: 'flex',

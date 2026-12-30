@@ -79,6 +79,12 @@ async def get_meeting(meeting_key: int) -> dict:
     return meetings[-1] if meetings else {}
 
 
+async def get_weekend(meeting_key: int) -> tuple:
+    """(sessions, laps, stints) of every session in a race weekend."""
+    params = {'meeting_key': meeting_key}
+    return (await _get('sessions', params), await _get('laps', params), await _get('stints', params))
+
+
 async def get_pit_data(session_key: int) -> list:
     """Pit stop records."""
     return await _get('pit', {'session_key': session_key})

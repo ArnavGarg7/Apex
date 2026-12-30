@@ -15,6 +15,7 @@ import Encyclopedia from '@/pages/Encyclopedia';
 import Championship from '@/pages/Championship';
 import Teammates    from '@/pages/Teammates';
 import Replay       from '@/pages/Replay';
+import BeatTheModel from '@/pages/BeatTheModel';
 import Auth         from '@/pages/Auth';
 import PageShell    from '@/components/layout/PageShell';
 
@@ -37,7 +38,7 @@ const router = createBrowserRouter([
   { path: '/',         element: <Splash /> },
   { path: '/auth',     element: <Auth /> },
   // Public, so anyone can try the app without an account
-  { element: <PageShell />, children: [{ path: '/replay', element: <Replay /> }] },
+  { element: <PageShell />, children: [{ path: '/replay', element: <Replay /> }, { path: '/beat-the-model', element: <BeatTheModel /> }] },
   {
     element: (
       <ProtectedRoute>

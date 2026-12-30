@@ -17,6 +17,7 @@ def sent(monkeypatch):
     """Captures the feature row that reaches the models."""
     rows = []
     monkeypatch.setattr(model_service, '_get_predictor', lambda: True)
+    monkeypatch.setattr(model_service, '_weekends', {})
     monkeypatch.setattr(predict, 'race_laps', lambda circuit: 57)
     monkeypatch.setattr(predict, 'predict_pit', lambda row: rows.append(row) or dict(RESPONSE))
     return rows
@@ -41,6 +42,8 @@ def test_openf1_inputs(monkeypatch, sent):
                     {'driver_number': 16, 'stint_number': 2, 'lap_start': 15, 'lap_end': 16, 'compound': 'HARD', 'tyre_age_at_start': 0}],
         get_session_status=[{'meeting_key': 1, 'year': 2026}],
         get_meeting={'meeting_name': 'Abu Dhabi Grand Prix'},
+        get_weekend=([{'session_key': 9, 'session_type': 'Qualifying'}], [{'session_key': 9, 'driver_number': 4}],
+                     [{'session_key': 9, 'driver_number': 4, 'compound': 'SOFT', 'tyre_age_at_start': 0}] * 5),
         get_race_control=[{'category': 'SafetyCar', 'message': 'VSC DEPLOYED', 'lap_number': 15, 'date': '1'}],
     )
     out = asyncio.run(model_service.predict_for_driver(1, 4))
@@ -50,7 +53,10 @@ def test_openf1_inputs(monkeypatch, sent):
     assert row['lap_time_delta'] == pytest.approx(0.4)
     assert row['gap_ahead'] == pytest.approx(2) and row['gap_behind'] == pytest.approx(3)
     assert (row['rivals_pitted'], row['cars_pitted'], row['tyre_types_used']) == (1, 1, 2)
-    assert set(FEATURES['pit']) - {'circuit_id_enc'} <= set(row)
+    # 5 of 8 soft sets went in qualifying, 1 of 2 hard sets was fitted on lap 11
+    assert (row['new_soft'], row['new_medium'], row['new_hard'], row['laps_left']) == (3, 3, 1, 42)
+    assert row['fitted_hard'] == 1.0  # car 16 stopped a lap ago
+    assert set().union(*FEATURES.values()) - {'circuit_id_enc'} <= set(row)
     assert out['stints'][1] == {'compound': 'HARD', 'startLap': 11, 'endLap': 16} and out['total_laps'] == 57
 
 
@@ -74,7 +80,8 @@ def test_live_relay_inputs(monkeypatch, sent):
     assert (row['lap_number'], row['tyre_age'], row['compound_enc'], row['total_race_laps']) == (13, 3, 1, 78)
     assert row['circuit_id'] == 'monaco' and row['lap_time_delta'] == pytest.approx(0.5)
     assert row['gap_ahead'] == pytest.approx(2) and row['gap_behind'] == pytest.approx(4)
-    assert set(FEATURES['pit']) - {'circuit_id_enc'} <= set(row)
+    assert row['laps_left'] == 65 and row['new_soft'] is None  # practice data was never loaded
+    assert set().union(*FEATURES.values()) - {'circuit_id_enc'} <= set(row)
     assert out['stints'] == [{'compound': 'SOFT', 'startLap': 1, 'endLap': 10},
                              {'compound': 'MEDIUM', 'startLap': 11, 'endLap': 13}]
 

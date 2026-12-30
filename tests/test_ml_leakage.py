@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 
 from ml import predict, train
-from ml.features import (COMPOUND_DECODE, FEATURES, ID_COLUMNS, RACE_CONTEXT, TARGETS, circuit_key,
+from ml.features import (COMPOUND_DECODE, FEATURES, ID_COLUMNS, RACE_CONTEXT, TARGETS, TYRE_CONTEXT, circuit_key,
                          engineer_features, is_safety_car, lap_time_deltas, race_context)
 from ml.split import split_by_race
 
@@ -35,6 +35,7 @@ def dataset(seasons=(2024, 2025), rounds=10):
                 f['season'], f['round'], f['driver'] = season, rnd, driver
                 f['race'] = f'{season}_{rnd:02d}'
                 f[RACE_CONTEXT] = rng.uniform(0, 20, (len(f), len(RACE_CONTEXT)))
+                f[TYRE_CONTEXT] = rng.uniform(0, 3, (len(f), len(TYRE_CONTEXT)))
                 frames.append(f)
     return pd.concat(frames, ignore_index=True)
 

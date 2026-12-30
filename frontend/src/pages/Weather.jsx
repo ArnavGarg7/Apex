@@ -96,11 +96,11 @@ export default function Weather() {
           <div style={{ fontFamily: 'Orbitron, monospace', fontSize: '0.7rem', color: '#E10600', letterSpacing: '0.15em', marginBottom: 8 }}>
             WEATHER API OFFLINE
           </div>
-          <div style={{ fontSize: '0.75rem', color: '#555' }}>Check OpenWeatherMap API key in backend .env</div>
+          <div style={{ fontSize: '0.75rem', color: '#555' }}>{error}</div>
           <button onClick={refetch} className="btn btn-ghost" style={{ marginTop: 16, fontSize: '0.65rem' }}>RETRY</button>
         </div>
       ) : weather ? (
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 260px', gap: 20 }}>
+        <div className="split-side" style={{ '--side': '260px' }}>
           <div className="panel" style={{ borderTop: '2px solid #3671C6' }}>
             <div className="panel-header">
               Current Conditions — {circuitName.toUpperCase()}

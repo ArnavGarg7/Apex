@@ -12,6 +12,7 @@ from backend.services import openf1_service as openf1
 logger = logging.getLogger(__name__)
 
 _predictor = None
+_weekends = {}  # meeting_key -> tyres used and practice pace before the race
 
 
 def _get_predictor():
@@ -52,11 +53,9 @@ async def predict_for_driver(session_key: int, driver_number: int) -> Optional[d
             return None
         features, stints = live
 
-        from ml.predict import predict_pit, race_laps
-        total_laps = features['total_race_laps'] or race_laps(features['circuit_id'])
-        features['total_race_laps'] = total_laps
+        from ml.predict import predict_pit
         result = await asyncio.get_event_loop().run_in_executor(None, predict_pit, features)
-        return {**result, 'stints': stints, 'total_laps': total_laps}
+        return {**result, 'stints': stints, 'total_laps': features['total_race_laps']}
     except Exception as e:
         logger.error(f"Prediction failed for driver {driver_number}: {e}")
         return None
@@ -87,6 +86,23 @@ def _feature_row(stint_laps: list, compounds: list, tyre_age: int, meeting_name:
     }
 
 
+async def _weekend(meeting_key: int, race_key: int) -> Optional[dict]:
+    """What practice and qualifying say about tyres. Downloaded once per race weekend."""
+    if meeting_key not in _weekends:
+        try:
+            sessions, laps, stints = await openf1.get_weekend(meeting_key)
+            if not laps or not stints:
+                return None
+            from ml.features import weekend_summary
+            _weekends[meeting_key] = weekend_summary(
+                stints, laps, race_key,
+                {s['session_key'] for s in sessions if s.get('session_type') == 'Practice'},
+                any(s.get('session_name') == 'Sprint' for s in sessions))
+        except Exception as e:  # the models also work without it
+            logger.warning(f'No practice data for meeting {meeting_key}: {e}')
+    return _weekends.get(meeting_key)
+
+
 async def _inputs_from_openf1(session_key, driver_number: int):
     """(features, stints) from OpenF1, or None when it has no laps."""
     all_laps = await openf1.get_lap_data(session_key)
@@ -105,7 +121,10 @@ async def _inputs_from_openf1(session_key, driver_number: int):
     lap_number = laps[-1]['lap_number']
     if laps[-1].get('lap_duration') is None and len(laps) > 1:
         lap_number -= 1  # the newest lap is still being driven
-    from ml.features import openf1_race_history, race_context, safety_car_laps
+    from ml.features import (circuit_key, openf1_race_history, openf1_stints, race_context,
+                             safety_car_laps, tyre_context)
+    from ml.predict import race_laps
+    season, meeting_name = sessions[-1].get('year') or 0, meeting.get('meeting_name', '')
     ends, stops = openf1_race_history(all_laps, all_stints)
     sc_laps = safety_car_laps(await openf1.get_race_control(session_key), lap_number)
 
@@ -113,11 +132,15 @@ async def _inputs_from_openf1(session_key, driver_number: int):
     start = stint.get('lap_start') or 1
     stint_laps = [{'time_s': l.get('lap_duration'), 'safety_car': l['lap_number'] in sc_laps}
                   for l in laps if start <= l['lap_number'] <= lap_number]
+    total_laps = race_laps(circuit_key(meeting_name, season))  # OpenF1 does not give the distance
+    context = {
+        **race_context(ends, stops, driver_number, lap_number),
+        **tyre_context(ends, openf1_stints(all_stints), await _weekend(sessions[-1]['meeting_key'], session_key),
+                       driver_number, lap_number, total_laps)}
     features = _feature_row(
         stint_laps, [s.get('compound') for s in raw_stints],
         (stint.get('tyre_age_at_start') or 0) + max(lap_number - start + 1, 0),
-        meeting.get('meeting_name', ''), sessions[-1].get('year') or 0, None, lap_number,
-        race_context(ends, stops, driver_number, lap_number))
+        meeting_name, season, total_laps, lap_number, context)
     stints = [{'compound': s.get('compound') or 'UNKNOWN', 'startLap': s.get('lap_start') or 1,
                'endLap': s.get('lap_end') or lap_number} for s in raw_stints]
     return features, stints
@@ -151,19 +174,31 @@ def _inputs_from_signalr(driver_number: int):
     # Laps this driver has completed; LapCount is the lap the LEADER is on
     lap_number = int(line.get('NumberOfLaps') or max(int(lap_count.get('CurrentLap') or 1) - 1, 0))
 
-    from ml.features import race_context
-    stops = {int(n): [s['endLap'] for s in _signalr_stints(line or {})[1][:-1]]
-             for n, line in app_lines.items() if n.isdigit()}
-    context = race_context(cache.lap_end_times(), stops, driver_number, lap_number)
-
     info = cache.get('SessionInfo') or {}
+    meeting = info.get('Meeting') or {}
     season = str(info.get('StartDate') or '')[:4]
+    season = int(season) if season.isdigit() else datetime.now(timezone.utc).year
+
+    from ml.features import circuit_key, race_context, tyre_context
+    from ml.predict import race_laps
+    total_laps = int(lap_count.get('TotalLaps') or 0) or race_laps(circuit_key(meeting.get('Name', ''), season))
+    stops, runs = {}, {}
+    for n, app_line in app_lines.items():
+        if n.isdigit():
+            raw, parsed = _signalr_stints(app_line or {})
+            stops[int(n)] = [s['endLap'] for s in parsed[:-1]]
+            runs[int(n)] = [{'compound': str(p['compound']).upper(), 'start': p['startLap'],
+                             'age': int(r.get('StartLaps') or 0)} for r, p in zip(raw, parsed)]
+    ends = cache.lap_end_times()
+    # F1 and OpenF1 use the same meeting keys. OpenF1 may be closed during the race,
+    # so this uses the practice data only if it was loaded before the start.
+    context = {**race_context(ends, stops, driver_number, lap_number),
+               **tyre_context(ends, runs, _weekends.get(meeting.get('Key')), driver_number, lap_number, total_laps)}
+
     features = _feature_row(
         [l for l in cache.lap_times(num) if stints[-1]['startLap'] <= l['lap'] <= lap_number],
         [s['compound'] for s in stints], int(raw_stints[-1].get('TotalLaps') or 0),
-        (info.get('Meeting') or {}).get('Name', ''),
-        int(season) if season.isdigit() else datetime.now(timezone.utc).year,
-        int(lap_count.get('TotalLaps') or 0) or None, lap_number, context)
+        meeting.get('Name', ''), season, total_laps, lap_number, context)
     return features, stints
 
 
