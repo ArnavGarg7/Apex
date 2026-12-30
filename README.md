@@ -1,77 +1,42 @@
 # APEX | F1 Intelligence Dashboard
 
-**[🔴 LIVE DEMO: apex-92c8d.web.app](https://apex-92c8d.web.app)**
+[![Tests](https://github.com/ArnavGarg7/Apex/actions/workflows/tests.yml/badge.svg)](https://github.com/ArnavGarg7/Apex/actions/workflows/tests.yml)
 
-![APEX Splash](https://raw.githubusercontent.com/ArnavGarg7/Apex/main/splash_screen_preview.png)
+**[Open the live site: apex-92c8d.web.app](https://apex-92c8d.web.app)**
 
-APEX is a premium Formula 1 data analytics and strategy platform. It combines live timing, historical telemetry analysis, and advanced race insights into a sleek, high-performance interface.
+![The APEX start screen with its 3D car](splash_screen_preview.png)
 
-## 🚀 Key Features
-- **3D System Uplink**: Interactive 3D F1 car visualization on start-up.
-- **Telemetry Explorer**: Real telemetry-plotted 2D circuit maps — speed, brake, and throttle heatmaps for every F1 circuit.
-- **Head-to-Head Compare**: Lap-by-lap telemetry comparison between any two drivers across any season.
-- **Championship**: Full WDC/WCC standings history with visual gap charts.
-- **Encyclopedia**: Complete historical database of all-time F1 drivers and constructors (paginated).
-- **Teammate Battle**: In-season head-to-head qualifying and race statistics per team.
-- **Race Replay**: Replay any 2026 race lap by lap, with timing, lap chart, strategy and a "Model vs Reality" view of every pit forecast. Every moment has its own link. No sign-in needed.
-- **Beat the Model**: Call real pit stops yourself and see who scores more, you or the AI. No sign-in needed.
-- **Track Flyover**: Ride a real qualifying lap in 3D on 26 circuits, with true speed, racing line and height. Chase, cockpit, helicopter and whole-track cameras. No sign-in needed.
-- **Legends Head to Head**: Compare any two of the 794 drivers who have started a Grand Prix since 1950. No sign-in needed.
-- **Team Radio**: Clips play inside the replay on the lap they were sent, with an AI mood and a one-line summary.
-- **Live Pit Board**: During a race, every car's chance of stopping on the next lap, the expected lap and the next tyre.
-- **Undercut Simulator**: Fitted on real undercut attempts since 2023, for live races and replays.
-- **Strategy Predictor** (Experimental): XGBoost models that estimate the chance of a pit stop on the next lap, the next tyre, and the laps left to the next stop. See [model scores](#-model-scores).
-- **Global Circuit Hub**: Track maps, speed, braking and throttle traces, and past winners for 28 circuits.
-- **Live Timing**: Real-time race timing with 30s delay via OpenF1 API.
+APEX is a Formula 1 analytics platform. It predicts pit stops with machine learning, compares drivers lap by lap, simulates title fights and brings real races back to life, using real timing data.
 
-## 🛠️ Technology Stack
-- **Frontend**: React, Vite, Three.js (R3F), D3.js, Zustand.
-- **Backend**: FastAPI, FastF1, Firebase Admin.
-- **AI/ML**: XGBoost, Scikit-learn.
-- **Data**: OpenF1 (live), Jolpica/Ergast (historical), FastF1 (telemetry).
-- **UI**: Vanilla CSS with premium skeuomorphic components.
+## Highlights
 
-## 🏁 Getting Started
+| | |
+|---|---|
+| ![Pit stop forecast for one driver](docs/images/strategy.jpg) | ![Speed and throttle of two qualifying laps](docs/images/compare.jpg) |
+| **Pit stop strategy** (experimental): the chance of a stop on the next lap, the expected lap and the next tyre, with the reasons behind each forecast. | **Driver comparison**: speed and throttle of two qualifying laps, or race pace on every tyre, from 2023 onwards. |
+| ![Title chances with five races left in 2025](docs/images/championship.jpg) | ![Speed map of Silverstone](docs/images/circuits.jpg) |
+| **Championship simulator**: plays the rest of a season 1,000 times to find each driver's and team's title chances. | **Circuit explorer**: speed, braking and throttle around the lap, and past winners, for 28 circuits. |
+| ![Lap chart of the 2026 São Paulo Grand Prix](docs/images/replay.jpg) | ![A lap of Spa in 3D](docs/images/flyover.jpg) |
+| **[Race replay](https://apex-92c8d.web.app/replay)**: any 2026 race lap by lap, with timing, team radio and every forecast next to what really happened. | **[3D track flyover](https://apex-92c8d.web.app/flyover?track=spa)**: ride a real qualifying lap on 26 circuits, with true speed, racing line and height. |
 
-### Prerequisites
-- Python 3.10+
-- Node.js 18+
-- [OpenWeatherMap API Key](https://openweathermap.org/)
+### Also in APEX
 
-### Installation
-1. **Clone the repo**
-   ```bash
-   git clone https://github.com/ArnavGarg7/Apex.git
-   cd Apex
-   ```
+- **Live timing**: positions, gaps and tyres during a session, and a pit board that ranks every car by its chance of stopping.
+- **Undercut simulator**: would stopping first gain the place? Fitted on real attempts since 2023.
+- **[Legends](https://apex-92c8d.web.app/legends)**: compare any two of the 794 drivers who have started a Grand Prix since 1950.
+- **[Beat the Model](https://apex-92c8d.web.app/beat-the-model)**: call real pit stops yourself and see who scores more, you or the AI.
+- **Standings, calendar and weather**, teammate battles, race control messages, and an encyclopedia of drivers and teams.
 
-2. **Backend Setup**
-   ```bash
-   cd backend
-   python -m venv venv
-   source venv/bin/activate  # or venv\Scripts\activate on Windows
-   pip install -r requirements.txt
-   ```
+The linked features work without an account. Everything else needs a free one.
 
-3. **Frontend Setup**
-   ```bash
-   cd ../frontend
-   npm install
-   ```
+## How good are the predictions?
 
-4. **Environment Configuration**
-   Create a `.env` in the root and add:
-   ```env
-   OPENWEATHER_API_KEY=your_key_here
-   APP_ENV=development
-   ```
+The next tyre is right about 7 times in 10. The pit calls are much harder: most "stop now" calls are still wrong, although they beat simple rules. That is why Strategy is labelled experimental.
 
-5. **Run Application**
-   - Backend: `uvicorn backend.main:app --reload --port 8001`
-   - Frontend: `npm run dev`
+Races are split whole into training, validation and test sets, so no lap from a test race is ever seen in training. All results are in [`ml/models/metrics.json`](ml/models/metrics.json).
 
-## 📊 Model Scores
-Races are split whole into training, validation and test sets, so no lap from a test race is ever seen in training. Full results are in `ml/models/metrics.json`.
+<details>
+<summary><strong>All scores against simple baselines</strong></summary>
 
 <!-- ml-scores:start -->
 Scored on 23 races the models never saw (the whole 2026 season), after training on 56 races and tuning on 14. Seasons in the data: 2023, 2024, 2025, 2026. Generated by `ml/train.py` on 2026-12-30.
@@ -103,36 +68,85 @@ Scored on 23 races the models never saw (the whole 2026 season), after training 
 | 24.9% | 16.8% | 423 |
 <!-- ml-scores:end -->
 
-The Strategy Predictor is labelled Experimental: compare it with the baselines above. Its pit calls are still wrong far more often than right.
+</details>
 
-New races are added by themselves: `.github/workflows/update-replays.yml` runs every Monday and Wednesday. It builds a replay of any new race, records how the models did, fetches the team radio, and updates the driver history and the laps of new circuits. The models are not retrained, so each new race is a fair test. To do it by hand: `python -m scripts.update_replays`.
+## How it works
 
-To retrain:
-```bash
-python scripts/export_openf1.py --start-year 2023 --end-year 2026
-python -m ml.train --data data/processed/training_data.csv
-python -m ml.undercut   # undercut simulator
-python -m ml.replay     # race replay files
-python -m pytest tests
+```mermaid
+flowchart LR
+  OpenF1 & Jolpica --> API[FastAPI on Cloud Run]
+  F1[F1 live timing] --> Relay[Relay on a home PC] --> API
+  API --> Site[React site on Firebase]
+  OpenF1 & F1DB --> Job[GitHub Actions, twice a week]
+  Job --> Files[Replays, laps, radio, history] --> Site
 ```
 
-To see the live pages without waiting for a race, start the backend on your computer and play a recorded race into it:
+- **Site**: React, Vite, Three.js, D3 and Zustand
+- **Backend**: Python and FastAPI, with Firebase for sign-in
+- **Models**: XGBoost for pit stops and tyres, SHAP for the reasons, Gemini for race stories and radio moods
+
+**New races add themselves.** Every Monday and Wednesday a [GitHub job](.github/workflows/update-replays.yml) builds a replay of each new race, records how the models did, and updates the radio, the driver history and the laps of new circuits. The models are not retrained in between, so each new race is a fair test.
+
+**Live timing needs a home connection.** F1 blocks cloud servers, so a small relay has to run on a normal PC during a session. See [APEX_LOCAL_SETUP.md](APEX_LOCAL_SETUP.md).
+
+## Run it on your computer
+
+You need Python 3.11 and Node.js 22.
+
 ```bash
-python -m scripts.simulate_live --race 2026-23 --speed 30
+git clone https://github.com/ArnavGarg7/Apex.git
+cd Apex/frontend
+npm install
 ```
 
-## 🌟 Future Upgrades
-- [x] **Radio Sentiment Analysis**: AI-driven mood tracking from team radio.
-- [x] **Live Pit Stop Predictor**: Real-time probability of window openings.
-- [x] **3D Track Flyover**: Interactive lap walkthroughs.
-- [x] **H2H Encyclopedia**: Direct historical comparisons between any two legends.
-- [ ] **First live race**: Check the live pit board during the 2027 season opener. So far it is only tested with recorded races.
-- [ ] **Portimão and Istanbul**: Real laps for the flyover, once F1 has raced there in 2027.
+Copy `frontend/.env.example` to `frontend/.env`. The example values are enough for the pages that need no account; for sign-in, enter the web keys of your own Firebase project. Then:
 
-## 🙏 Data
-- Driver history: [F1DB](https://github.com/f1db/f1db), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-- Timing, positions and radio links: [OpenF1](https://openf1.org). Standings and calendar: [Jolpica](https://github.com/jolpica/jolpica-f1).
-- Radio audio plays from Formula 1's own server and is not stored here. This is an unofficial project, not associated with Formula 1.
+```bash
+npm run dev      # http://localhost:5173
+```
+
+The site uses the hosted backend. To work on the backend itself, open a second terminal in the `Apex` folder:
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate            # macOS and Linux: source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn backend.main:app --reload --port 8001
+```
+
+The API is then described at http://localhost:8001/docs. Copy `.env.example` to `.env` for its settings:
+
+| Setting | Needed for |
+|---|---|
+| `FIREBASE_SERVICE_ACCOUNT_PATH` | Checking who is signed in |
+| `OPENWEATHER_API_KEY` | Weather |
+| `GEMINI_API_KEY` | Race stories, race control tags and radio moods |
+| `LIVE_INGEST_SECRET` | Receiving live timing from the relay |
+
+### Tests
+
+```bash
+python -m pytest             # in the Apex folder
+cd frontend && npm test
+```
+
+### Train the models again
+
+```bash
+python scripts/export_openf1.py --start-year 2023 --end-year 2026   # downloads the races
+python -m ml.train --data data/processed/training_data.csv          # also updates the scores above
+python -m ml.undercut
+python -m ml.replay
+```
+
+## Data and credits
+
+- Timing, car positions and radio links: [OpenF1](https://openf1.org)
+- Standings and results: [Jolpica](https://github.com/jolpica/jolpica-f1)
+- Driver history: [F1DB](https://github.com/f1db/f1db), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- Weather: [OpenWeather](https://openweathermap.org)
+
+Radio audio plays from Formula 1's own server and is not stored here. APEX is an unofficial fan project and is not associated with Formula 1.
 
 ---
-*Built by Arnav Garg — for the enthusiasts of the fastest sport on earth.*
+*Built by [Arnav Garg](https://github.com/ArnavGarg7).*
