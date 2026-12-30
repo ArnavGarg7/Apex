@@ -68,6 +68,17 @@ async def get_lap_data(session_key: int, driver_number: int = None, last_n: int 
     return laps
 
 
+async def get_stints(session_key: int) -> list:
+    """Tyre stints of every driver: compound, lap range and tyre age when fitted."""
+    return await _get('stints', {'session_key': session_key})
+
+
+async def get_meeting(meeting_key: int) -> dict:
+    """Race weekend details, e.g. meeting_name = 'Bahrain Grand Prix'."""
+    meetings = await _get('meetings', {'meeting_key': meeting_key})
+    return meetings[-1] if meetings else {}
+
+
 async def get_pit_data(session_key: int) -> list:
     """Pit stop records."""
     return await _get('pit', {'session_key': session_key})

@@ -1,11 +1,14 @@
 """
 scripts/fetch_history.py
-Bulk-fetch FastF1 data for 2018-2024, saving to cache directory.
+Bulk-fetch FastF1 data, saving to cache directory.
 Resumable: skips already-cached sessions.
+
+NOTE: since mid-October 2026 F1's archive answers 401 without an F1 TV login, so
+new downloads fail. Use scripts/export_openf1.py instead (2023 onwards, no login).
 
 Usage:
   python scripts/fetch_history.py
-  python scripts/fetch_history.py --start-year 2022 --end-year 2024
+  python scripts/fetch_history.py --start-year 2022 --end-year 2026
 """
 import os
 import argparse
@@ -37,7 +40,9 @@ def fetch_season(year: int, force: bool = False):
                 logger.info(f"  [{year} R{round_number}] {event_name} — {session_type}: fetching...")
                 session = fastf1.get_session(year, round_number, session_type)
                 session.load(laps=True, telemetry=False, weather=True, messages=False)
-                # Touch marker
+                if session.laps.empty:  # raises if the lap data did not load
+                    raise ValueError('no lap data')
+                # Touch marker only once the laps are really there
                 with open(marker_path, 'w') as f:
                     f.write('done')
                 logger.info(f"  [{year} R{round_number}] {event_name} — {session_type}: ✓ saved")
@@ -48,7 +53,7 @@ def fetch_season(year: int, force: bool = False):
 def main():
     parser = argparse.ArgumentParser(description='Fetch FastF1 historical data')
     parser.add_argument('--start-year', type=int, default=2018)
-    parser.add_argument('--end-year', type=int, default=2025)
+    parser.add_argument('--end-year', type=int, default=2026)
     parser.add_argument('--force', action='store_true', help='Re-download even if cached')
     args = parser.parse_args()
 

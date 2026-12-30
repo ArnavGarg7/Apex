@@ -1,0 +1,105 @@
+{
+  "generated": "2026-12-30",
+  "data": {
+    "seasons": [
+      2023,
+      2024,
+      2025,
+      2026
+    ],
+    "test_label": "the whole 2026 season",
+    "test_races": [
+      "2026_01_australian",
+      "2026_02_chinese",
+      "2026_03_japanese",
+      "2026_04_miami",
+      "2026_05_canadian",
+      "2026_06_monaco",
+      "2026_07_barcelona",
+      "2026_08_austrian",
+      "2026_09_british",
+      "2026_10_belgian",
+      "2026_11_hungarian",
+      "2026_12_dutch",
+      "2026_13_italian",
+      "2026_14_madrid",
+      "2026_15_azerbaijan",
+      "2026_16_bahrain",
+      "2026_17_singapore",
+      "2026_18_united_states",
+      "2026_19_mexico_city",
+      "2026_20_são_paulo",
+      "2026_21_las_vegas",
+      "2026_22_qatar",
+      "2026_23_abu_dhabi"
+    ],
+    "train": {
+      "races": 56,
+      "laps": 59231,
+      "pit_stops": 1853
+    },
+    "val": {
+      "races": 14,
+      "laps": 15373,
+      "pit_stops": 420
+    },
+    "test": {
+      "races": 23,
+      "laps": 25860,
+      "pit_stops": 847
+    }
+  },
+  "pit": {
+    "threshold": 0.7340627908706665,
+    "model": {
+      "precision": 0.12684124386252046,
+      "recall": 0.3659976387249115,
+      "f1": 0.18839258584017016,
+      "pr_auc": 0.10368739544139445
+    },
+    "baselines": {
+      "never_pit": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "pr_auc": 0.03275328692962104
+      },
+      "pit_at_tyre_age": {
+        "precision": 0.05241379310344828,
+        "recall": 0.089728453364817,
+        "f1": 0.06617326948193296,
+        "pr_auc": 0.05288447499726497,
+        "tyre_age": 33.0
+      }
+    }
+  },
+  "compound": {
+    "model": {
+      "macro_f1": 0.3752992253396731,
+      "accuracy": 0.5224586288416075
+    },
+    "baselines": {
+      "most_common_next_tyre": {
+        "macro_f1": 0.14091680814940577,
+        "accuracy": 0.39243498817966904
+      },
+      "most_common_after_current_tyre": {
+        "macro_f1": 0.27039415313087056,
+        "accuracy": 0.45508274231678486
+      }
+    }
+  },
+  "window": {
+    "model": {
+      "mae_laps": 5.650523949703227
+    },
+    "baselines": {
+      "average_laps_to_stop": {
+        "mae_laps": 7.026504084683273
+      },
+      "average_stint_length": {
+        "mae_laps": 7.312065033254556
+      }
+    }
+  }
+}

@@ -1,174 +1,223 @@
 """
 ml/train.py
-Train three XGBoost models:
-  1. pit_classifier  — should driver pit next lap? (binary)
-  2. compound_classifier — which compound to use? (multiclass)
-  3. window_regressor — what is the optimal pit lap? (regression)
+Train and score the three pit-stop models:
+  pit      - will the driver stop on the next lap?     (all racing laps)
+  compound - which tyre goes on at the next stop?      (laps just before a stop)
+  window   - how many laps until the next stop?        (all laps before a stop)
+
+Races are split into train / validation / test (see ml/split.py). The test races
+are only used once, for the scores in ml/models/metrics.json and the README.
 
 Usage:
   python -m ml.train --data data/processed/training_data.csv
 """
 import argparse
+import json
+import logging
 import os
 import pickle
-import logging
+import re
+from datetime import date
+
 import numpy as np
 import pandas as pd
-from sklearn.model_selection import StratifiedShuffleSplit
-from sklearn.metrics import f1_score, mean_absolute_error
-from sklearn.preprocessing import LabelEncoder
 import xgboost as xgb
+
+from ml import evaluate
+from ml.features import COMPOUND_DECODE, FEATURES, ID_COLUMNS, TARGETS
+from ml.split import split_by_race
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s')
 logger = logging.getLogger(__name__)
 
 MODEL_DIR = os.getenv('MODEL_DIR', './ml/models')
+README = 'README.md'
 
-FEATURE_COLS = [
-    'lap_number',
-    'tyre_age',
-    'compound_enc',
-    'lap_time_delta',
-    'gap_ahead',
-    'gap_behind',
-    'sc_lap',
-    'circuit_id_enc',
-    'total_race_laps',
-    'pit_loss_avg',
-]
+_PARAMS = dict(learning_rate=0.05, subsample=0.8, colsample_bytree=0.8,
+               early_stopping_rounds=30, random_state=42)
 
 
-def load_data(csv_path: str) -> pd.DataFrame:
-    df = pd.read_csv(csv_path)
-    logger.info(f"Loaded {len(df)} rows from {csv_path}")
-    return df
+def check_no_leakage(splits: dict):
+    """Stop the run if a target or an identifier is a feature, or races overlap."""
+    for name, features in FEATURES.items():
+        banned = set(features) & (set(TARGETS.values()) | set(ID_COLUMNS))
+        if banned:
+            raise ValueError(f'{name} model uses forbidden columns: {sorted(banned)}')
+    races = {name: set(part['race']) for name, part in splits.items()}
+    for a, b in (('train', 'val'), ('train', 'test'), ('val', 'test')):
+        if races[a] & races[b]:
+            raise ValueError(f'Races in both {a} and {b}: {sorted(races[a] & races[b])}')
 
 
-def prepare_circuit_encoding(df: pd.DataFrame):
-    le = LabelEncoder()
-    df['circuit_id_enc'] = le.fit_transform(df['circuit_id'].astype(str))
-    return df, le
+def rows_for(model: str, df: pd.DataFrame) -> pd.DataFrame:
+    """The laps each model learns from and is scored on."""
+    if model == 'compound':
+        df = df[df['pitted_next_lap'] == 1]
+    return df.dropna(subset=[TARGETS[model]])
 
 
-def train_pit_classifier(X_train, y_train, X_val, y_val):
-    pos_weight = (y_train == 0).sum() / max((y_train == 1).sum(), 1)
-    model = xgb.XGBClassifier(
-        n_estimators=500,
-        max_depth=6,
-        learning_rate=0.05,
-        subsample=0.8,
-        colsample_bytree=0.8,
-        scale_pos_weight=pos_weight,
-        use_label_encoder=False,
-        eval_metric='logloss',
-        early_stopping_rounds=30,
-        random_state=42,
-    )
-    model.fit(X_train, y_train, eval_set=[(X_val, y_val)], verbose=False)
-    preds = model.predict(X_val)
-    score = f1_score(y_val, preds, zero_division=0)
-    logger.info(f"pit_classifier — val F1: {score:.4f}")
-    return model, score
+def train_pit(train, val):
+    X, y = train[FEATURES['pit']], train[TARGETS['pit']]
+    model = xgb.XGBClassifier(n_estimators=500, max_depth=4, eval_metric='aucpr',
+                              scale_pos_weight=(y == 0).sum() / max((y == 1).sum(), 1), **_PARAMS)
+    return model.fit(X, y, eval_set=[(val[FEATURES['pit']], val[TARGETS['pit']])], verbose=False)
 
 
-def train_compound_classifier(X_train, y_train, X_val, y_val):
-    model = xgb.XGBClassifier(
-        n_estimators=400,
-        max_depth=5,
-        learning_rate=0.05,
-        subsample=0.8,
-        colsample_bytree=0.8,
-        objective='multi:softmax',
-        num_class=5,
-        eval_metric='mlogloss',
-        early_stopping_rounds=30,
-        random_state=42,
-    )
-    model.fit(X_train, y_train, eval_set=[(X_val, y_val)], verbose=False)
-    preds = model.predict(X_val)
-    score = f1_score(y_val, preds, average='weighted', zero_division=0)
-    logger.info(f"compound_classifier — val weighted-F1: {score:.4f}")
-    return model, score
+def train_compound(train, val):
+    # XGBoost wants labels 0..n-1, but a season may have no wet-tyre stops
+    classes = sorted(int(c) for c in train[TARGETS['compound']].unique())
+    val = val[val[TARGETS['compound']].isin(classes)]
+
+    def labels(df):
+        return df[TARGETS['compound']].astype(int).map(classes.index)
+
+    model = xgb.XGBClassifier(n_estimators=400, max_depth=3, objective='multi:softprob',
+                              eval_metric='mlogloss', **_PARAMS)
+    model.fit(train[FEATURES['compound']], labels(train),
+              eval_set=[(val[FEATURES['compound']], labels(val))], verbose=False)
+    return model, classes
 
 
-def train_window_regressor(X_train, y_train, X_val, y_val):
-    model = xgb.XGBRegressor(
-        n_estimators=400,
-        max_depth=5,
-        learning_rate=0.05,
-        subsample=0.8,
-        colsample_bytree=0.8,
-        eval_metric='mae',
-        early_stopping_rounds=30,
-        random_state=42,
-    )
-    model.fit(X_train, y_train, eval_set=[(X_val, y_val)], verbose=False)
-    preds = model.predict(X_val)
-    mae = mean_absolute_error(y_val, preds)
-    logger.info(f"window_regressor — val MAE: {mae:.4f} laps")
-    return model, mae
+def train_window(train, val):
+    model = xgb.XGBRegressor(n_estimators=500, max_depth=4, objective='reg:absoluteerror',
+                             eval_metric='mae', **_PARAMS)
+    return model.fit(train[FEATURES['window']], train[TARGETS['window']],
+                     eval_set=[(val[FEATURES['window']], val[TARGETS['window']])], verbose=False)
+
+
+def readme_section(m: dict) -> str:
+    pit, cmp, win = m['pit'], m['compound'], m['window']
+    d = m['data']
+
+    def row(label, *values):
+        return f"| {label} | " + ' | '.join(f'{v:.2f}' for v in values) + ' |'
+
+    def pit_row(label, s):
+        return row(label, s['precision'], s['recall'], s['f1'], s['pr_auc'])
+
+    return '\n'.join([
+        f"Scored on {d['test']['races']} races the models never saw ({d['test_label']}), "
+        f"after training on {d['train']['races']} races and tuning on {d['val']['races']}. "
+        f"Seasons in the data: {', '.join(map(str, d['seasons']))}. Generated by `ml/train.py` on {m['generated']}.",
+        '',
+        '| Will the driver pit next lap? | Precision | Recall | F1 | PR-AUC |',
+        '|---|---|---|---|---|',
+        pit_row('**Model**', pit['model']),
+        pit_row('Baseline: never pit', pit['baselines']['never_pit']),
+        pit_row(f"Baseline: pit at tyre age {pit['baselines']['pit_at_tyre_age']['tyre_age']:.0f}+",
+                pit['baselines']['pit_at_tyre_age']),
+        '',
+        '| Which tyre next? | Macro-F1 | Accuracy |',
+        '|---|---|---|',
+        row('**Model**', cmp['model']['macro_f1'], cmp['model']['accuracy']),
+        *[row(f"Baseline: {k.replace('_', ' ')}", v['macro_f1'], v['accuracy'])
+          for k, v in cmp['baselines'].items()],
+        '',
+        '| Laps until the next stop | Mean error (laps) |',
+        '|---|---|',
+        row('**Model**', win['model']['mae_laps']),
+        *[row(f"Baseline: {k.replace('_', ' ')}", v['mae_laps']) for k, v in win['baselines'].items()],
+    ])
+
+
+def update_readme(metrics: dict):
+    if not os.path.exists(README):
+        return
+    with open(README, encoding='utf-8', newline='') as f:
+        text = f.read()
+    newline = '\r\n' if '\r\n' in text else '\n'
+    block = '<!-- ml-scores:start -->\n' + readme_section(metrics) + '\n<!-- ml-scores:end -->'
+    updated, n = re.subn(r'<!-- ml-scores:start -->.*?<!-- ml-scores:end -->',
+                         lambda _: block.replace('\n', newline), text, flags=re.S)
+    if n:
+        with open(README, 'w', encoding='utf-8', newline='') as f:
+            f.write(updated)
 
 
 def main(csv_path: str):
+    df = pd.read_csv(csv_path)
+    missing = ({'season', 'round', 'race', 'driver', *TARGETS.values()}) - set(df.columns)
+    if missing:
+        raise SystemExit(f'{csv_path} is an old export (missing {sorted(missing)}). '
+                         'Run scripts/export_openf1.py again.')
+    logger.info(f"Loaded {len(df)} laps from {df['race'].nunique()} races")
+
+    splits = split_by_race(df)
+    # Circuit codes come from training races only; anything else is "unknown" (NaN)
+    circuits = {c: i for i, c in enumerate(sorted(splits['train']['circuit_id'].unique()))}
+    for part in splits.values():
+        part['circuit_id_enc'] = part['circuit_id'].map(circuits).astype(float)
+    check_no_leakage(splits)
+    train, val, test = splits['train'], splits['val'], splits['test']
+
+    def pair(model):
+        return rows_for(model, train), rows_for(model, val)
+
+    logger.info('Training pit, compound and window models...')
+    pit = train_pit(*pair('pit'))
+    compound, classes = train_compound(*pair('compound'))
+    window = train_window(*pair('window'))
+
+    target = TARGETS['pit']
+    threshold = evaluate.best_threshold(val[target], pit.predict_proba(val[FEATURES['pit']])[:, 1])
+
+    # --- Final scores on the untouched test races ---
+    cmp_train, cmp_test = rows_for('compound', train), rows_for('compound', test)
+    win_train, win_test = rows_for('window', train), rows_for('window', test)
+    cmp_pred = np.array(classes)[compound.predict_proba(cmp_test[FEATURES['compound']]).argmax(axis=1)]
+    test_races = test[['season', 'round', 'race']].drop_duplicates()
+    seasons = sorted(int(s) for s in df['season'].unique())
+    whole_season = len(seasons) > 1 and set(test['season']) == {seasons[-1]}
+
+    metrics = {
+        'generated': date.today().isoformat(),
+        'data': {
+            'seasons': seasons,
+            'test_label': (f'the whole {seasons[-1]} season' if whole_season
+                           else f'the last {len(test_races)} races of the data'),
+            'test_races': test_races.sort_values(['season', 'round'])['race'].tolist(),
+            **{name: {'races': int(part['race'].nunique()), 'laps': len(part),
+                      'pit_stops': int(part[target].sum())} for name, part in splits.items()},
+        },
+        'pit': {
+            'threshold': threshold,
+            'model': evaluate.pit_scores(test[target], pit.predict_proba(test[FEATURES['pit']])[:, 1], threshold),
+            'baselines': evaluate.pit_baselines(val, test, target),
+        },
+        'compound': {
+            'model': evaluate.compound_scores(cmp_test[TARGETS['compound']], cmp_pred),
+            'baselines': evaluate.compound_baselines(cmp_train, cmp_test, TARGETS['compound']),
+        },
+        'window': {
+            'model': evaluate.window_scores(win_test[TARGETS['window']],
+                                            np.maximum(window.predict(win_test[FEATURES['window']]), 1)),
+            'baselines': evaluate.window_baselines(win_train, win_test, TARGETS['window']),
+        },
+    }
+
     os.makedirs(MODEL_DIR, exist_ok=True)
-    df = load_data(csv_path)
-    df, circuit_le = prepare_circuit_encoding(df)
+    metadata = {
+        'features': FEATURES,
+        'circuits': circuits,
+        'compound_classes': classes,
+        'pit_threshold': threshold,
+        # The live feed does not always say how long the race is
+        'race_laps': {k: int(v) for k, v in df.groupby('circuit_id')['total_race_laps'].median().items()},
+    }
+    for name, obj in (('pit_classifier', pit), ('compound_classifier', compound),
+                      ('window_regressor', window), ('metadata', metadata)):
+        with open(os.path.join(MODEL_DIR, f'{name}.pkl'), 'wb') as f:
+            pickle.dump(obj, f)
+    with open(os.path.join(MODEL_DIR, 'metrics.json'), 'w', encoding='utf-8') as f:
+        json.dump(metrics, f, indent=2, ensure_ascii=False)
+    update_readme(metrics)
 
-    # Remove rows with missing critical features
-    df = df.dropna(subset=FEATURE_COLS + ['pitted_next_lap', 'compound_enc'])
-    logger.info(f"After cleaning: {len(df)} rows")
-
-    X = df[FEATURE_COLS].values
-    y_pit = df['pitted_next_lap'].astype(int).values
-    y_compound = df['compound_enc'].astype(int).clip(0, 4).values
-
-    # For window regressor: rows where pitted_next_lap=1, target = lap_number
-    pit_rows = df[df['pitted_next_lap'] == 1].copy()
-    X_win = pit_rows[FEATURE_COLS].values
-    y_win = pit_rows['lap_number'].astype(float).values
-
-    # Stratified split on pit label
-    sss = StratifiedShuffleSplit(n_splits=1, test_size=0.15, random_state=42)
-    train_idx, val_idx = next(sss.split(X, y_pit))
-
-    X_tr, X_val = X[train_idx], X[val_idx]
-    y_pit_tr, y_pit_val = y_pit[train_idx], y_pit[val_idx]
-    y_cmp_tr, y_cmp_val = y_compound[train_idx], y_compound[val_idx]
-
-    # Window regressor uses its own smaller split
-    if len(X_win) > 50:
-        split_n = max(int(len(X_win) * 0.85), 1)
-        X_win_tr, X_win_val = X_win[:split_n], X_win[split_n:]
-        y_win_tr, y_win_val = y_win[:split_n], y_win[split_n:]
-    else:
-        X_win_tr, X_win_val = X_win, X_win
-        y_win_tr, y_win_val = y_win, y_win
-
-    logger.info("Training pit_classifier...")
-    pit_model, pit_f1 = train_pit_classifier(X_tr, y_pit_tr, X_val, y_pit_val)
-
-    logger.info("Training compound_classifier...")
-    cmp_model, cmp_f1 = train_compound_classifier(X_tr, y_cmp_tr, X_val, y_cmp_val)
-
-    logger.info("Training window_regressor...")
-    win_model, win_mae = train_window_regressor(X_win_tr, y_win_tr, X_win_val, y_win_val)
-
-    # Save models
-    with open(os.path.join(MODEL_DIR, 'pit_classifier.pkl'), 'wb') as f:
-        pickle.dump(pit_model, f)
-    with open(os.path.join(MODEL_DIR, 'compound_classifier.pkl'), 'wb') as f:
-        pickle.dump(cmp_model, f)
-    with open(os.path.join(MODEL_DIR, 'window_regressor.pkl'), 'wb') as f:
-        pickle.dump(win_model, f)
-    with open(os.path.join(MODEL_DIR, 'circuit_le.pkl'), 'wb') as f:
-        pickle.dump(circuit_le, f)
-
-    logger.info(f"Models saved to {MODEL_DIR}")
-    logger.info(f"Summary — pit F1: {pit_f1:.4f} | compound F1: {cmp_f1:.4f} | window MAE: {win_mae:.4f} laps")
+    logger.info(f'Compounds seen: {[COMPOUND_DECODE[c] for c in classes]}')
+    logger.info(f'Models and metrics.json saved to {MODEL_DIR}')
+    print('\n' + readme_section(metrics))
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--data', required=True, help='Path to training CSV')
-    args = parser.parse_args()
-    main(args.data)
+    main(parser.parse_args().data)

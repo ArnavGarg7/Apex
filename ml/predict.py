@@ -2,33 +2,21 @@
 ml/predict.py
 Loads trained XGBoost models and provides inference functions.
 """
+import logging
+import math
 import os
 import pickle
-import logging
-import numpy as np
 import pandas as pd
-from typing import Optional
+from ml.features import COMPOUND_DECODE, FEATURES
 from ml.shap_explain import explain_prediction
 
 logger = logging.getLogger(__name__)
 
 MODEL_DIR = os.getenv('MODEL_DIR', './ml/models')
 
-COMPOUND_DECODE = {0: 'SOFT', 1: 'MEDIUM', 2: 'HARD', 3: 'INTERMEDIATE', 4: 'WET'}
-
-FEATURE_COLS = [
-    'lap_number',
-    'tyre_age',
-    'compound_enc',
-    'lap_time_delta',
-    'gap_ahead',
-    'gap_behind',
-    'sc_lap',
-    'circuit_id_enc',
-    'total_race_laps',
-    'pit_loss_avg',
-]
-
+DEFAULT_RACE_LAPS = 57
+_FILES = {'pit': 'pit_classifier', 'compound': 'compound_classifier',
+          'window': 'window_regressor', 'meta': 'metadata'}
 _models = {}
 
 
@@ -37,18 +25,18 @@ def _load_models():
     if _models:
         return
     try:
-        with open(os.path.join(MODEL_DIR, 'pit_classifier.pkl'), 'rb') as f:
-            _models['pit'] = pickle.load(f)
-        with open(os.path.join(MODEL_DIR, 'compound_classifier.pkl'), 'rb') as f:
-            _models['compound'] = pickle.load(f)
-        with open(os.path.join(MODEL_DIR, 'window_regressor.pkl'), 'rb') as f:
-            _models['window'] = pickle.load(f)
-        with open(os.path.join(MODEL_DIR, 'circuit_le.pkl'), 'rb') as f:
-            _models['circuit_le'] = pickle.load(f)
-        logger.info("All ML models loaded successfully")
+        loaded = {}
+        for key, name in _FILES.items():
+            with open(os.path.join(MODEL_DIR, f'{name}.pkl'), 'rb') as f:
+                loaded[key] = pickle.load(f)
     except FileNotFoundError as e:
         logger.warning(f"Model file not found: {e}. Run ml/train.py first.")
-        _models = {}
+        return
+    if loaded['meta']['features'] != FEATURES:
+        logger.error('Saved models use different features from ml/features.py. Run ml/train.py again.')
+        return
+    _models = loaded
+    logger.info("All ML models loaded successfully")
 
 
 def models_loaded() -> bool:
@@ -56,19 +44,26 @@ def models_loaded() -> bool:
     return bool(_models)
 
 
+def race_laps(circuit_id: str) -> int:
+    """Usual race distance at a circuit, for when the live feed does not say."""
+    _load_models()
+    return _models['meta']['race_laps'].get(circuit_id, DEFAULT_RACE_LAPS) if _models else DEFAULT_RACE_LAPS
+
+
 def predict_pit(feature_row: dict) -> dict:
     """
     Run all three models on a single feature row.
 
     Args:
-        feature_row: dict with keys matching FEATURE_COLS
-                     plus 'circuit_id' (string) instead of 'circuit_id_enc'
+        feature_row: the features listed in ml/features.py, with 'circuit_id'
+                     (from features.circuit_key) instead of 'circuit_id_enc'.
+                     Missing or None values are treated as unknown.
 
     Returns:
         dict with:
           - should_pit: bool
           - pit_confidence: float [0,1]
-          - recommended_compound: str (SOFT/MEDIUM/HARD/INTER/WET)
+          - recommended_compound: str (SOFT/MEDIUM/HARD/INTERMEDIATE/WET)
           - compound_probabilities: dict[str, float]
           - optimal_pit_lap: int
           - shap_values: dict[feature_name, float]
@@ -76,40 +71,36 @@ def predict_pit(feature_row: dict) -> dict:
     _load_models()
     if not _models:
         return _fallback_response()
+    meta = _models['meta']
 
-    # Encode circuit
-    circuit_id = feature_row.get('circuit_id', 'unknown')
-    try:
-        enc = _models['circuit_le'].transform([circuit_id])[0]
-    except Exception:
-        enc = int(feature_row.get('circuit_id_enc', 0))
+    circuit_id = feature_row.get('circuit_id')
+    total_laps = int(feature_row.get('total_race_laps') or race_laps(circuit_id))
+    row = {**feature_row, 'total_race_laps': total_laps,
+           'circuit_id_enc': meta['circuits'].get(circuit_id)}
 
-    row = {**feature_row, 'circuit_id_enc': enc}
-    X = pd.DataFrame([{col: row.get(col, 0) for col in FEATURE_COLS}])
+    def inputs(model: str) -> pd.DataFrame:
+        values = {c: row.get(c) for c in FEATURES[model]}
+        return pd.DataFrame([{c: math.nan if v is None else float(v) for c, v in values.items()}])
 
-    # Pit probability
-    pit_prob = float(_models['pit'].predict_proba(X)[0][1])
-    should_pit = pit_prob >= 0.5
+    # Pit probability. The threshold was chosen on validation races.
+    X_pit = inputs('pit')
+    pit_prob = float(_models['pit'].predict_proba(X_pit)[0][1])
 
-    # Compound prediction
-    compound_probs_raw = _models['compound'].predict_proba(X)[0]
-    compound_idx = int(np.argmax(compound_probs_raw))
-    compound_label = COMPOUND_DECODE.get(compound_idx, 'UNKNOWN')
-    compound_probs = {COMPOUND_DECODE.get(i, str(i)): float(p) for i, p in enumerate(compound_probs_raw)}
+    # Next compound. Compounds absent from training get probability 0.
+    probs = dict(zip(meta['compound_classes'], _models['compound'].predict_proba(inputs('compound'))[0]))
+    compound_probs = {name: float(probs.get(code, 0.0)) for code, name in COMPOUND_DECODE.items()}
 
-    # Optimal pit window lap
-    pit_lap_pred = int(round(float(_models['window'].predict(X)[0])))
-
-    # SHAP explanation on pit classifier
-    shap_vals = explain_prediction(_models['pit'], X)
+    # Laps until the next stop -> lap number, never past the end of the race
+    laps_to_stop = max(1, round(float(_models['window'].predict(inputs('window'))[0])))
+    current_lap = int(row.get('lap_number') or 0)
 
     return {
-        'should_pit': should_pit,
+        'should_pit': pit_prob >= meta['pit_threshold'],
         'pit_confidence': pit_prob,
-        'recommended_compound': compound_label,
+        'recommended_compound': max(compound_probs, key=compound_probs.get),
         'compound_probabilities': compound_probs,
-        'optimal_pit_lap': pit_lap_pred,
-        'shap_values': shap_vals,
+        'optimal_pit_lap': min(current_lap + laps_to_stop, total_laps),
+        'shap_values': explain_prediction(_models['pit'], X_pit),
     }
 
 

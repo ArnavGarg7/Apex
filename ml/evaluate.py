@@ -1,46 +1,69 @@
 """
 ml/evaluate.py
-Evaluation utilities for all three models.
+Scores for the three models and for the simple baselines they have to beat.
+Everything a baseline needs is learned from the training races only.
 """
 import numpy as np
 import pandas as pd
 from sklearn.metrics import (
-    f1_score, precision_score, recall_score,
-    confusion_matrix, mean_absolute_error, mean_squared_error,
-    classification_report
+    average_precision_score, f1_score, mean_absolute_error,
+    precision_recall_curve, precision_score, recall_score,
 )
-import logging
-
-logger = logging.getLogger(__name__)
 
 
-def evaluate_pit_classifier(model, X_val, y_val) -> dict:
-    preds = model.predict(X_val)
-    probs = model.predict_proba(X_val)[:, 1]
-
+def pit_scores(y_true, scores, threshold: float) -> dict:
+    scores = np.asarray(scores, dtype=float)
+    pred = scores >= threshold
     return {
-        'f1': float(f1_score(y_val, preds, zero_division=0)),
-        'precision': float(precision_score(y_val, preds, zero_division=0)),
-        'recall': float(recall_score(y_val, preds, zero_division=0)),
-        'confusion_matrix': confusion_matrix(y_val, preds).tolist(),
-        'report': classification_report(y_val, preds, output_dict=True),
+        'precision': float(precision_score(y_true, pred, zero_division=0)),
+        'recall':    float(recall_score(y_true, pred, zero_division=0)),
+        'f1':        float(f1_score(y_true, pred, zero_division=0)),
+        'pr_auc':    float(average_precision_score(y_true, scores)),
     }
 
 
-def evaluate_compound_classifier(model, X_val, y_val) -> dict:
-    preds = model.predict(X_val)
+def best_threshold(y_true, scores) -> float:
+    """Threshold with the highest F1. Only ever call this on validation data."""
+    precision, recall, thresholds = precision_recall_curve(y_true, scores)
+    f1 = 2 * precision * recall / np.maximum(precision + recall, 1e-12)
+    return float(thresholds[np.argmax(f1[:-1])])
+
+
+def pit_baselines(val: pd.DataFrame, test: pd.DataFrame, target: str) -> dict:
+    age_limit = best_threshold(val[target], val['tyre_age'])
     return {
-        'weighted_f1': float(f1_score(y_val, preds, average='weighted', zero_division=0)),
-        'macro_f1': float(f1_score(y_val, preds, average='macro', zero_division=0)),
-        'report': classification_report(y_val, preds, output_dict=True),
+        'never_pit':  pit_scores(test[target], np.zeros(len(test)), 0.5),
+        'pit_at_tyre_age': {**pit_scores(test[target], test['tyre_age'], age_limit),
+                            'tyre_age': age_limit},
     }
 
 
-def evaluate_window_regressor(model, X_val, y_val) -> dict:
-    preds = model.predict(X_val)
+def compound_scores(y_true, y_pred) -> dict:
     return {
-        'mae': float(mean_absolute_error(y_val, preds)),
-        'rmse': float(np.sqrt(mean_squared_error(y_val, preds))),
-        'within_1_lap': float(np.mean(np.abs(preds - y_val) <= 1)),
-        'within_3_laps': float(np.mean(np.abs(preds - y_val) <= 3)),
+        'macro_f1': float(f1_score(y_true, y_pred, average='macro', zero_division=0)),
+        'accuracy': float(np.mean(np.asarray(y_true) == np.asarray(y_pred))),
+    }
+
+
+def compound_baselines(train: pd.DataFrame, test: pd.DataFrame, target: str) -> dict:
+    overall = train[target].mode().iloc[0]
+    per_tyre = train.groupby('compound_enc')[target].agg(lambda s: s.mode().iloc[0])
+    return {
+        'most_common_next_tyre': compound_scores(test[target], np.full(len(test), overall)),
+        'most_common_after_current_tyre': compound_scores(
+            test[target], test['compound_enc'].map(per_tyre).fillna(overall)),
+    }
+
+
+def window_scores(y_true, y_pred) -> dict:
+    return {'mae_laps': float(mean_absolute_error(y_true, y_pred))}
+
+
+def window_baselines(train: pd.DataFrame, test: pd.DataFrame, target: str) -> dict:
+    # Average tyre age at which each compound was changed, minus the current age
+    stop_age = (train['tyre_age'] + train[target]).groupby(train['compound_enc']).mean()
+    typical = test['compound_enc'].map(stop_age).fillna(stop_age.mean()) - test['tyre_age']
+    return {
+        'average_laps_to_stop': window_scores(test[target], np.full(len(test), train[target].mean())),
+        'average_stint_length': window_scores(test[target], typical.clip(lower=1)),
     }

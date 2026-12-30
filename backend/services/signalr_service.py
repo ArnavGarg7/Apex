@@ -13,6 +13,7 @@ import asyncio
 import base64
 import json
 import logging
+import re
 import threading
 import time
 import zlib
@@ -65,6 +66,8 @@ class LiveTimingCache:
         # Set of asyncio.Queue objects for SSE clients
         self._sse_queues: set = set()
         self._lap_history: Dict[str, list] = {}  # driver_code -> list of {lap, position}
+        # driver number -> list of {lap, time_s, safety_car}, used by the pit-stop models
+        self._lap_times: Dict[str, list] = {}
         # Session identity — used to auto-wipe stale state when a NEW session begins
         self._session_key: Any = None
 
@@ -77,10 +80,11 @@ class LiveTimingCache:
         """Wipe live state (caller must hold self._lock). Keeps SSE queues + loop."""
         self._state.clear()
         self._lap_history.clear()
+        self._lap_times.clear()
         self._is_live = False
         self._last_update = None
 
-    def update(self, category: str, data: Any):
+    def update(self, category: str, data: Any, at: Optional[float] = None):
         """Deep-merge a SignalR message into the in-memory state."""
         with self._lock:
             # ── New-session detection ──────────────────────────────────────
@@ -121,6 +125,7 @@ class LiveTimingCache:
                     driver_list = self._state.get('DriverList', {})
                     for num_str, line in lines.items():
                         if not isinstance(line, dict): continue
+                        self._record_lap_time_locked(num_str, line, at)
                         pos = line.get('Position') or line.get('Line')
                         laps = line.get('NumberOfLaps')
                         if pos is not None and laps is not None:
@@ -143,6 +148,41 @@ class LiveTimingCache:
 
         # Broadcast to SSE clients (from any thread)
         self._broadcast_sse(category, data)
+
+    def _record_lap_time_locked(self, num_str: str, line: dict, at: Optional[float]):
+        """
+        Remember a completed lap (caller must hold self._lock). `at` is when F1 sent
+        the update; it is None for snapshots, which do not say when the lap ended.
+        """
+        last = line.get('LastLapTime')
+        value = last.get('Value') if isinstance(last, dict) else None
+        if not value:
+            return
+        merged = self._state['TimingData'].get('Lines', {}).get(num_str, {})
+        try:
+            minutes, _, seconds = str(value).rpartition(':')
+            time_s = int(minutes or 0) * 60 + float(seconds)
+            lap = int(merged.get('NumberOfLaps'))
+        except (TypeError, ValueError):
+            return
+        status = str((self._state.get('TrackStatus') or {}).get('Status', ''))
+        entry = {'lap': lap, 'time_s': time_s, 'safety_car': status in ('4', '6', '7'), 'ended_at': at}
+        history = self._lap_times.setdefault(num_str, [])
+        if history and history[-1]['lap'] == lap:
+            # A correction to the same lap: the first message marks the line crossing
+            history[-1] = {**entry, 'ended_at': history[-1]['ended_at'] or at}
+        else:
+            history.append(entry)
+
+    def lap_times(self, num_str: str) -> list:
+        with self._lock:
+            return list(self._lap_times.get(num_str, []))
+
+    def lap_end_times(self) -> dict:
+        """{driver number: {lap: time it was completed}}, for ml.features.race_context"""
+        with self._lock:
+            return {int(num): {l['lap']: l['ended_at'] for l in laps if l['ended_at']}
+                    for num, laps in self._lap_times.items() if num.isdigit()}
 
     def _broadcast_sse(self, category: str, data: Any):
         """Push an update to all connected SSE clients."""
@@ -390,17 +430,18 @@ class F1SignalRService:
         if isinstance(msg, list):
             if len(msg) >= 2 and isinstance(msg[0], str):
                 # Single update: [category, data_str_or_dict, timestamp]
-                self._process_entry(msg[0], msg[1])
+                self._process_entry(msg[0], msg[1], at=_sent_at(msg))
             else:
                 # Batch of updates
                 for item in msg:
                     if isinstance(item, (list, tuple)) and len(item) >= 2:
-                        self._process_entry(item[0], item[1])
+                        self._process_entry(item[0], item[1], at=_sent_at(item))
         elif hasattr(msg, 'result') and isinstance(msg.result, dict):
             for category, data in msg.result.items():
                 self._process_entry(category, data, already_parsed=True)
 
-    def _process_entry(self, category: str, raw: Any, already_parsed: bool = False):
+    def _process_entry(self, category: str, raw: Any, already_parsed: bool = False,
+                       at: Optional[float] = None):
         """Parse one category/data pair and push it into the cache."""
         data = raw if already_parsed else (
             json.loads(raw) if isinstance(raw, str) else raw
@@ -417,7 +458,16 @@ class F1SignalRService:
             except Exception:
                 return  # Skip corrupt compressed frames
 
-        self.cache.update(category, data)
+        self.cache.update(category, data, at)
+
+
+def _sent_at(message) -> float:
+    """F1's own timestamp of a feed message [category, data, timestamp]."""
+    try:
+        return datetime.fromisoformat(str(message[2])[:19] + '+00:00').timestamp() \
+            + float('0.' + (re.sub(r'\D', '', str(message[2])[20:]) or '0'))
+    except (IndexError, ValueError):
+        return time.time()
 
 
 # ─── Response Builders ────────────────────────────────────────────────────────
