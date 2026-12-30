@@ -43,7 +43,7 @@ jobs:
         run: |
           git add frontend/public/data
           if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "Arnav Garg"
+          git config user.email "arnavgargdps@gmail.com"
           git commit -m "data: add new race data"
           git push
