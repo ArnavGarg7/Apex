@@ -148,5 +148,9 @@ python -m ml.replay
 
 Radio audio plays from Formula 1's own server and is not stored here. APEX is an unofficial fan project and is not associated with Formula 1.
 
+## License
+
+The code is under the [MIT License](LICENSE). The race data, radio audio and other third-party material above keep their own terms.
+
 ---
 *Built by [Arnav Garg](https://github.com/ArnavGarg7).*
